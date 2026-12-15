@@ -1,0 +1,18 @@
+test_actual_pilot_branches_and_hidden_histories (test_captures.Recordings.test_actual_pilot_branches_and_hidden_histories) ... ok
+test_conservation_in_projected_channels (test_captures.Recordings.test_conservation_in_projected_channels) ... ok
+test_incident_stops_at_last_accepted_step (test_captures.Recordings.test_incident_stops_at_last_accepted_step) ... ok
+test_index_and_remaining_audits (test_captures.Recordings.test_index_and_remaining_audits) ... ok
+test_legacy_lens_and_arterial_strip_are_distinct (test_captures.Recordings.test_legacy_lens_and_arterial_strip_are_distinct) ... ok
+test_phase_sources (test_captures.Recordings.test_phase_sources) ... ok
+test_sympathetic_sample_clock (test_captures.Recordings.test_sympathetic_sample_clock) ... ok
+test_assembly_census (test_structure.Topology.test_assembly_census) ... ok
+test_catalog_census (test_structure.Topology.test_catalog_census) ... ok
+test_guard_against_fictitious_connections (test_structure.Topology.test_guard_against_fictitious_connections) ... ok
+test_hold_declarations_and_compiled_coverage (test_structure.Topology.test_hold_declarations_and_compiled_coverage) ... ok
+test_simultaneous_tabs_share_the_tracker_safely (test_structure.Topology.test_simultaneous_tabs_share_the_tracker_safely) ... ok
+test_ticket_dependencies_and_overlay (test_structure.Topology.test_ticket_dependencies_and_overlay) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 9.258s
+
+OK

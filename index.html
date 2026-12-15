@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#141b1d" />
+    <title>Nightingale · Sanctum</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/console.css" />
+    <script type="importmap">
+      { "imports": { "three": "/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <main class="shell" id="shell">
+      <header class="mast">
+        <div class="logo">
+          <strong>NIGHTINGALE</strong><b class="bars" aria-hidden="true"></b><span class="submark">SANCTUM</span>
+        </div>
+        <nav class="bank" aria-label="Workspace">
+          <button class="key" data-mode="forge">
+            <svg viewBox="0 0 24 24"><path d="M3 7l9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5" /></svg>Forge
+          </button>
+          <button class="key" data-mode="bed" aria-pressed="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="2" y="3" width="20" height="15" rx="2" />
+              <path d="M2 11h5l2-4 4 8 2-4h7M8 21h8" /></svg
+            >Bedside
+          </button>
+          <button class="key" data-mode="arena">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 2v20M8 7H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h4M16 7h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4"
+              /></svg
+            >Twin mask
+          </button>
+        </nav>
+        <div class="latches">
+          <button id="lang" title="Switch register · L or Tab" aria-pressed="false">
+            <span>Register</span><b id="register">RN</b><i class="rocker"></i>
+          </button>
+          <button id="chassis" title="Switch enclosure · B" aria-pressed="false">
+            <span>Chassis</span><b id="finish">Vigil</b><i class="rocker"></i>
+          </button>
+        </div>
+      </header>
+      <section class="bench">
+        <div class="scope">
+          <section class="glass">
+            <div id="stage" aria-label="Three-dimensional recording. Drag to rotate and scroll to zoom.">
+              <div id="optics"></div>
+              <svg id="leaders" aria-hidden="true"></svg>
+              <div id="labels"></div>
+              <div id="upper">
+                <span><i class="led"></i><span id="source">GP 19</span><span id="stageStatus" class="stage-status" hidden></span></span>
+                <button id="info" title="Source files, units and keyboard controls">
+                  Source log <svg viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12" /></svg>
+                </button>
+              </div>
+              <div id="hud"></div>
+              <div id="viewOptions"></div>
+              <div id="stageRight">
+                <button id="reset" title="Center the instrument · R">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M2 8V2h6m8 0h6v6M2 16v6h6m8 0h6v-6" />
+                    <circle cx="12" cy="12" r="4" /></svg
+                  ><span>Recenter</span>
+                </button>
+              </div>
+              <div id="error" role="status">Reading instrument captures…</div>
+            </div>
+            <div class="waveStrip" id="strip">
+              <button id="waveInfo" title="Arterial pressure · independent 100 Hz capture c273a94e"><span>Arterial · 100 Hz · mmHg</span></button>
+              <canvas id="wave"></canvas>
+              <button id="chart" title="Bedside 1 Hz chart · capture 307caf19">
+                <span
+                  >Chart <svg viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12" /></svg></span
+                ><b id="chartTime">—</b>
+              </button>
+            </div>
+            <div class="selector">
+              <nav class="bank" aria-label="3D projection">
+                <button class="key" data-view="1"><b>1</b>Apparatus</button>
+                <button class="key" data-view="2"><b>2</b>Phase space</button>
+                <button class="key" data-view="3" aria-pressed="true"><b>3</b>Anatomy</button>
+              </nav>
+            </div>
+          </section>
+        </div>
+        <aside id="bay" class="panel"></aside>
+      </section>
+      <section class="transport panel">
+        <div class="deck">
+          <div class="deckTop">
+            <span class="caps"><i id="status" class="lamp"></i><span id="motion">Paused</span></span
+            ><time id="clock">05:00.000</time>
+          </div>
+          <div class="bank" id="speeds">
+            <button id="play" class="key" aria-label="Play" title="Play or pause · Space">
+              <svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 3v18l16-9z" /></svg>
+            </button>
+            <button data-speed="1" class="key" aria-pressed="true">1×</button>
+            <button data-speed="4" class="key">4×</button>
+            <button data-speed="32" class="key">Max</button>
+          </div>
+        </div>
+        <div class="tapeWrap">
+          <div class="tapeTop">
+            <span id="tapeKey"></span>
+          </div>
+          <canvas
+            id="tape"
+            tabindex="0"
+            role="slider"
+            aria-label="As of replay time in seconds"
+            aria-valuemin="0"
+          ></canvas>
+        </div>
+        <div class="cue">
+          <button class="key" id="save">
+            <svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5zM12 6v7m-3.5-3.5h7" /></svg>Mark
+          </button>
+          <button class="key" id="restore" disabled>
+            <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" /></svg>Recall
+          </button>
+        </div>
+      </section>
+      <footer class="footer" id="ledger" aria-label="Known limits and resistance ledger">
+        <button
+          type="button"
+          class="ledger-lead"
+          data-limit=""
+          title="Open resistance ledger · known solver limits and unmodeled channels"
+        >
+          <i class="led" aria-hidden="true"></i><span id="ledgerName">Limits</span>
+        </button>
+        <button
+          type="button"
+          class="chip"
+          data-limit="na"
+          title="NC 100 / NC 110 · unresolved post-admission sodium drift"
+        >
+          Sodium drift
+        </button>
+        <button
+          type="button"
+          class="chip"
+          data-limit="cl"
+          title="Whole body · body_day.rs chloride drift stop at 518.767 s"
+        >
+          Chloride stop 519 s
+        </button>
+        <button
+          type="button"
+          class="chip"
+          data-limit="ra"
+          title="NC 112 · B1 right atrium drain stop at 0.000887 mL"
+        >
+          Atrium drain stop
+        </button>
+        <button
+          type="button"
+          class="chip"
+          data-limit="floor"
+          title="GP 19 · held-out mean two-step-cap pressure-fall floor 0.37235 mmHg"
+        >
+          0.37 mmHg floor
+        </button>
+        <button
+          type="button"
+          class="chip"
+          data-limit="unmodeled"
+          title="Unmodeled channels · ECG, whole-body SpO₂ and temperature absent"
+        >
+          No ECG / SpO₂ / Temp
+        </button>
+        <button
+          type="button"
+          class="chip"
+          data-limit="texts"
+          title="Research 05 & 26 · full texts outstanding"
+        >
+          Papers pending
+        </button>
+        <em class="nonclinical" title="Synthetic research recording · nonclinical">Nonclinical</em>
+      </footer>
+      <i class="fastener fastener-shell f-tl" aria-hidden="true"></i>
+      <i class="fastener fastener-shell f-tr" aria-hidden="true"></i>
+      <i class="fastener fastener-shell f-bl" aria-hidden="true"></i>
+      <i class="fastener fastener-shell f-br" aria-hidden="true"></i>
+    </main>
+    <dialog id="drawer">
+      <div class="drawerHead">
+        <h2></h2>
+        <button id="close" aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="M4 4l16 16M4 20 20 4" /></svg>
+        </button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div role="status" id="toast"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

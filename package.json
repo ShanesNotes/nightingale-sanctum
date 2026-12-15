@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "@fontsource/barlow": "5.3.1",
+    "@fontsource/barlow-semi-condensed": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "playwright": "1.56.1",
+    "three": "0.180.0"
+  },
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "verify": "node verify.mjs",
+    "measure": "node measure.mjs && node measure.mjs --uncapped"
+  }
+}
