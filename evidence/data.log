@@ -31,7 +31,7 @@ test_cold_forecast_uses_only_training_lenses (test_forecast.PressureHorizon.test
 test_departure_on_the_recorded_trace_at_display_precision (test_forecast.PressureHorizon.test_departure_on_the_recorded_trace_at_display_precision) ... ok
 
 ----------------------------------------------------------------------
-Ran 30 tests in 16.015s
+Ran 30 tests in 13.300s
 
 OK
-job: exit 0 after 17 s; oom_kill 0
+job: exit 0 after 14 s; oom_kill 0
