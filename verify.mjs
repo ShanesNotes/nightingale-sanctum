@@ -484,7 +484,7 @@ try {
     (await p.locator('.twin').allInnerTexts()).every((row) => /61 bpm/i.test(row) && /100 mmHg/i.test(row)),
   );
   const twinCap300 = await t('.reference .plot-caption');
-  assert.match(twinCap300, /Mask B · MAP/i);
+  assert.match(twinCap300, /Bed B · MAP/i);
   assert.match(twinCap300, /Approx\. forecast/i);
   assert.doesNotMatch(twinCap300, /Arterial · 100Hz|Separate recording/i);
   assert.equal(await run(() => document.querySelector('.reference').classList.contains('departed')), false);
@@ -493,7 +493,7 @@ try {
   await advance(312);
   const twinOtherDep = await run(() => !!sanctum.state.otherDeparture);
   const twinCap312 = await t('.reference .plot-caption');
-  assert.match(twinCap312, /Mask B · MAP/i);
+  assert.match(twinCap312, /Bed B · MAP/i);
   assert.match(twinCap312, twinOtherDep ? /Outside forecast/i : /Approx\. forecast/i);
   assert.doesNotMatch(twinCap312, /Arterial · 100Hz|Separate recording/i);
   assert.equal(
@@ -510,7 +510,7 @@ try {
   await p.waitForSelector('#slate', { state: 'hidden' });
   await wait();
   await checkFraming('twin-unveiled');
-  checks.push('Twin veil, paired response, Mask B MAP plot, optical reveal and withheld history');
+  checks.push('Differential veil, paired response, Bed B MAP plot, optical reveal and withheld history');
   const toBench2 = p.waitForEvent('load');
   await click('[data-mode=bench]');
   await toBench2;

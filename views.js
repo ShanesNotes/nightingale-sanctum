@@ -511,7 +511,7 @@ function twin(f, i, s) {
   const bpm = s.unveil ? rawBpm : q1(rawBpm);
   const map = s.unveil ? rawMap : q2(rawMap);
   const sideCls = i === 0 ? 'twin-a' : 'twin-b';
-  const head = s.unveil && !s.bedside ? `${i ? 'B' : 'A'} · ${id.toUpperCase()}` : `MASK ${i ? 'B' : 'A'}`;
+  const head = s.unveil && !s.bedside ? `${i ? 'B' : 'A'} · ${id.toUpperCase()}` : `BED ${i ? 'B' : 'A'}`;
   return `<div class="twin ${sideCls}">${head}<strong class="rec-primary">${fixed(bpm, 0)} <small>bpm</small></strong><strong class="rec-alt">${fixed(map, s.unveil ? 1 : 0)} <small>mmHg</small></strong></div>`;
 }
 
@@ -1020,7 +1020,7 @@ export function optics(s, click) {
         statusEl.classList.remove('alarm');
       }
       if (!s.unveil) {
-        const stamp = '<div class="twin-stamp">Masked · 1 bpm · 2 mmHg precision</div>';
+        const stamp = '<div class="twin-stamp">Veiled · 1 bpm · 2 mmHg precision</div>';
         hudCore += stamp;
         rendered = hudCore;
       } else if (diffData) {
