@@ -16,12 +16,11 @@ import {
 } from './instruments.js';
 
 const s = {
-  mode: 'bed',
-  view: 3,
+  mode: 'forge',
+  view: 1,
   phase: 'loop',
   graph: '',
-  lang: false,
-  bone: false,
+  bone: sessionStorage.finish === 'bone',
   t: 300,
   playing: false,
   speed: 1,
@@ -47,20 +46,15 @@ let scope,
   flightState = '',
   flightProgress = 0;
 const $all = (sel) => Array.from(document.querySelectorAll(sel));
-const reg = (plain, poetic) => (s.lang ? poetic : plain);
 const current = (i = 0) => s.belief.cases[s.belief.twins[i]];
 const actionName = (a) => (a === 'passive_observation' ? 'wait' : a);
 const pretty = (a) => a[0].toUpperCase() + a.slice(1);
 const ehtml = (t) => String(t).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-const get = async (url) => {
-  const r = await fetch('/api/' + url);
-  if (!r.ok) throw Error(url + ' unavailable · ' + r.status);
-  return r.json();
-};
+let get;
 const workers = {};
 function load(key) {
   if (!workers[key])
-    workers[key] = get('replay/' + key).then((c) => {
+    workers[key] = get('unveil/' + key).then((c) => {
       s.clips[key] = c;
       if (c.pools) for (let name in c.pools) s.maxima[name] = Math.max(s.maxima[name] || 0, ...c[name]);
       dirty = true;
@@ -73,28 +67,14 @@ function notify(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => ($('toast').textContent = ''), 2800);
 }
-function grain() {
-  const a = document.createElement('canvas');
-  a.width = 224;
-  a.height = 224;
-  const c = a.getContext('2d'),
-    p = c.createImageData(224, 224);
-  for (let i = 0; i < p.data.length; i += 4) {
-    const v = Math.random() * 255;
-    p.data[i] = p.data[i + 1] = p.data[i + 2] = v;
-    p.data[i + 3] = 255;
-  }
-  c.putImageData(p, 0, 0);
-  $('shell').style.setProperty('--grain', 'url(' + a.toDataURL() + ')');
-}
 function setPlay(on) {
-  if (s.mode === 'arena' && !s.applied && on) {
+  if (s.mode === 'twin' && !s.applied && on) {
     applyPlan();
     return;
   }
   s.playing = on;
   lastChange = performance.now();
-  if (on && s.t >= s.clip.end) s.t = s.fault ? 507 : s.mode === 'arena' ? 300 : 0;
+  if (on && s.t >= s.clip.end) s.t = s.fault ? 507 : s.mode === 'twin' ? 300 : 0;
   const halted = !on && s.fault && s.t >= s.clip.end;
   $('motion').textContent = on ? 'Running' : halted ? 'Fault' : 'Paused';
   $('status').classList.toggle('playing', on);
@@ -117,7 +97,7 @@ function revisionLabel() {
   if (s.view === 2 && s.phase !== 'volume')
     return s.phase === 'loop' ? 'NC 42 <em>/</em> Cardiac loop' : 'NC 110 <em>/</em> Breath + salt';
   if (s.fault) return 'GP 04 <em>/</em> B1 · Head-down → stand';
-  if (s.mode === 'arena')
+  if (s.mode === 'twin')
     return (
       'GP 19 <em>/</em> ' + (s.unveil ? 'Debrief' : 'Twin mask') + ' · ' + (s.applied ? s.action : 'Baseline')
     );
@@ -135,7 +115,7 @@ function revisionLabel() {
 function setView(n) {
   s.view = n;
   s.graph = '';
-  if (n === 2) s.phase = s.mode === 'arena' ? 'volume' : 'loop';
+  if (n === 2) s.phase = s.mode === 'twin' ? 'volume' : 'loop';
   if (s.fault && n === 2) {
     s.phase = 'loop';
     notify('Independent NC 42 probe · B1 remains on the tape');
@@ -143,8 +123,8 @@ function setView(n) {
   reflect();
 }
 function setMode(m) {
-  if (s.mode === m) return;
-  if (s.fault || s.mode === 'arena' || m === 'arena') {
+  if (s.mode === m && !s.fault) return;
+  if (s.fault || s.mode === 'twin' || m === 'twin') {
     s.action = s.plan = 'stand';
     s.t = 300;
     s.applied = false;
@@ -154,13 +134,13 @@ function setMode(m) {
   }
   s.mode = m;
   s.graph = '';
-  if (s.view === 2) s.phase = m === 'arena' ? 'volume' : 'loop';
+  if (s.view === 2) s.phase = m === 'twin' ? 'volume' : 'loop';
   reflect();
 }
 function testButtons() {
   const ranks = current().rank;
   return `<div class="tests">
- <div class="bayHead" title="Action ranking by Expected Information Gain (EIG)">${reg('Test selection', 'Praxis')}</div>
+ <div class="bayHead" title="Action ranking by Expected Information Gain (EIG)">Test selection</div>
  <div class="choice"><div class="bank">${ranks.map((r, i) => `<button data-plan="${actionName(r.action)}" class="key" title="${r.kind} · utility ${fixed(r.utility, 4)}">${pretty(actionName(r.action))}</button>`).join('')}</div></div>
  <div class="readSlot"><span id="testType"></span><button id="rank" title="View action ranking · Expected Information Gain (EIG)"></button></div>
  </div><button id="apply" class="apply key">Apply</button>`;
@@ -171,24 +151,21 @@ const bayFasteners = () =>
   '<i class="fastener fastener-bay f-bl" aria-hidden="true"></i>' +
   '<i class="fastener fastener-bay f-br" aria-hidden="true"></i>';
 function rig() {
-  const arena = s.mode === 'arena';
-  const faultLabel = reg(
-    '<span class="fault-mark">●</span> Drain fault',
-    '<span class="fault-mark">B1</span> Fault',
-  );
+  const twin = s.mode === 'twin';
+  const faultLabel = '<span class="fault-mark">●</span> Drain fault';
   const faultTitle = 'B1 Fault (NC 112) · right atrium drains to solver stop';
   $('bay').innerHTML = `${bayFasteners()}
- <div class="bayHead">${reg('Belief model', 'Theoria')}${s.lang ? '<span class="cap" title="Schema ng.belief/1">ng.belief/1</span>' : ''}</div>
+ <div class="bayHead">Belief model<span class="cap">ng.belief/1</span></div>
  <div class="monitor coneBox">
   <div class="controlRow"><span class="caps" id="coneCaption"></span><span class="approx">Approximate</span></div>
   <span id="coneInfo"></span><canvas id="cone" title="Inspect particle paths · Δ leg interstitial water (mL)"></canvas>
   <button class="controlRow measure" id="horizon" title="Standing challenge Cₜ · 0–30 s median blood pressure drop (mmHg) · approximate"><span><span id="coneMetric"></span><span class="faint" id="coneUnits"></span></span><strong class="model-val" id="estimate"></strong><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
  </div>
- ${arena ? `<button class="phys" id="unveil" aria-pressed="${s.unveil}"><i class="rocker"></i>${s.unveil ? 'Mask State' : 'Unveil State'}</button>` : `<div class="lensRow"><button class="key" id="lens" title="2 × 2 Memory lens · compare retrieval and belief-flow memory ablation">${reg('Model memory', '2 × 2 &nbsp; Memory lens')}</button><button id="fault" class="key" title="${faultTitle}">${faultLabel}</button></div>`}
+ ${twin ? `<button class="phys" id="unveil" aria-pressed="${s.unveil}"><i class="rocker"></i>${s.unveil ? 'Mask State' : 'Unveil State'}</button>` : `<div class="lensRow"><button class="key" id="lens" title="2 × 2 model memory · compare retrieval and belief-flow memory ablation">Model memory</button><button id="fault" class="key" title="${faultTitle}">${faultLabel}</button></div>`}
  <div class="divider"></div>
  ${testButtons()}
- ${arena ? `<div class="lensRow"><span class="cap">Near match · synthetic</span><button class="key" id="fault" title="${faultTitle}">${faultLabel}</button></div>` : ''}`;
-  if (arena)
+ ${twin ? `<div class="lensRow"><span class="cap">Near match · synthetic</span><button class="key" id="fault" title="${faultTitle}">${faultLabel}</button></div>` : ''}`;
+  if (twin)
     $('unveil').onclick = () => {
       s.unveil = !s.unveil;
       reflect();
@@ -208,12 +185,9 @@ function rig() {
 }
 function planDisplay() {
   for (const b of $all('[data-plan]')) b.setAttribute('aria-pressed', b.dataset.plan === s.plan);
-  $('testType').textContent = reg(
-    s.plan === 'wait' ? 'Waiting Test' : 'Question Test',
-    s.plan === 'wait' ? 'Diakrisis · wait' : 'Diakrisis · ask',
-  );
+  $('testType').textContent = s.plan === 'wait' ? 'Observation' : 'Maneuver';
   const row = current().rank.find((r) => actionName(r.action) === s.plan);
-  $('rank').innerHTML = reg('Info gain', 'EIG') + ' <b>' + fixed(row.eig, 3) + '</b> ↗';
+  $('rank').innerHTML = 'Info gain' + ' <b>' + fixed(row.eig, 3) + '</b> ↗';
   $('apply').textContent = 'Apply ' + s.plan;
   updateModel();
 }
@@ -222,12 +196,12 @@ function updateModel() {
   $('rank').hidden = s.t < 300;
   $('lens')?.toggleAttribute('disabled', s.t < 300);
   const gate = s.t < 300,
-    dual = s.mode === 'arena',
+    dual = s.mode === 'twin',
     pre = dual && !s.applied && !s.unveil;
   const q = current().quantiles.pressure_fall;
-  $('coneInfo').textContent = gate || pre ? '' : reg('Leg tissue water change · mL', 'Δ Leg interstitium · mL');
+  $('coneInfo').textContent = gate || pre ? '' : 'Leg tissue water change · mL';
   $('coneCaption').textContent = gate
-    ? reg('Opens at 300 s', 'Await t₀ · 300 s')
+    ? 'Opens at 300 s'
     : pre
       ? 'Baseline masked'
       : (dual ? 'A + B' : '64 paths') + ' · ' + s.plan;
@@ -236,17 +210,17 @@ function updateModel() {
     : pre
       ? 'Two histories'
       : dual
-        ? reg('Stand drop A/B', 'Cₜ · stand')
-        : reg('Stand pressure drop', 'Cₜ · pressure fall');
+        ? 'Stand drop A/B'
+        : 'Stand pressure drop';
   $('estimate').style.whiteSpace = 'nowrap';
   $('estimate').classList.toggle('twin-est', Boolean(dual && !gate && !pre));
   $('coneUnits').textContent = gate
-    ? reg('At ', 'As of ') + clock(s.t, false)
+    ? 'At ' + clock(s.t, false)
     : pre
       ? 'Apply to compare'
       : dual
         ? '0–30 s median'
-        : reg('0–30 s median', '0–30 s · median');
+        : '0–30 s median';
   if (gate || pre) $('estimate').textContent = '—';
   else
     $('estimate').innerHTML =
@@ -262,7 +236,7 @@ function updateModel() {
   } else cone($('cone'), current(), s.plan, dual ? current(1) : null, 1);
 }
 function enterFault() {
-  if (s.mode === 'arena') s.mode = 'bed';
+  if (s.mode === 'twin') s.mode = 'study';
   s.fault = true;
   s.unveil = true;
   s.graph = '';
@@ -274,7 +248,8 @@ function enterFault() {
 }
 function faultControls() {
   const c = s.clip;
-  $('bay').innerHTML = `${bayFasteners()}<div class="bayHead" title="B1 Fault · NC 112">${reg('Atrium drain fault', 'Fault replay')}<span class="cap">NC 112</span></div>
+  $('bay').innerHTML =
+    `${bayFasteners()}<div class="bayHead" title="B1 Fault · NC 112">Atrium drain fault<span class="cap">NC 112</span></div>
  <div class="monitor coneBox"><div class="controlRow"><b class="alarm">B1 · RIGHT ATRIUM</b><span>mL</span></div>
  <canvas id="faultPlot" style="width:100%;height:172px;flex:none"></canvas>
  <div class="controlRow"><strong id="raValue" class="alarm"></strong><span id="stopState"></span></div></div>
@@ -327,7 +302,7 @@ function drawFault() {
 }
 function forgeControls() {
   $('bay').innerHTML =
-    `${bayFasteners()}<div class="bayHead">Builder’s Forge<span class="cap">Freeze · G</span></div>
+    `${bayFasteners()}<div class="bayHead">Engine build<span class="cap">Freeze · G</span></div>
  <div class="monitor" id="forgeMetric"></div>
  <div id="forgeChoices">${[
    ['systems', 'Systems', s.structure.systems.length],
@@ -449,19 +424,19 @@ function updateFlight() {
     } catch {}
     return;
   }
-  if (s.mode === 'arena') {
+  if (s.mode === 'twin') {
     flightProgress = Math.max(flightProgress, 1);
     if (s.applied) flightProgress = Math.max(flightProgress, 2);
     if (s.applied && s.unveil) flightProgress = Math.max(flightProgress, 3);
   }
   let target = null,
     text = '';
-  if (s.mode !== 'arena') {
+  if (s.mode !== 'twin') {
     if (flightProgress >= 3 && $('fault')) {
       target = $('fault');
-      text = '4/4 · ' + reg('Drain fault', 'B1 Fault');
+      text = '4/4 · ' + 'Drain fault';
     } else {
-      target = document.querySelector('[data-mode="arena"]');
+      target = document.querySelector('[data-bench="twin"]');
       text = '1/4 · Twin Mask';
     }
   } else if (!s.applied) {
@@ -472,7 +447,7 @@ function updateFlight() {
     text = '3/4 · Unveil State';
   } else {
     target = $('fault');
-    text = '4/4 · ' + reg('Drain fault', 'B1 Fault');
+    text = '4/4 · ' + 'Drain fault';
   }
   if (target) {
     target.dataset.baseTitle = target.getAttribute('title') || '';
@@ -484,13 +459,11 @@ function updateFlight() {
 }
 function reflect() {
   s.clip = s.fault ? s.clips.B1 : s.clips[clipKey('novel_03', s.action)];
-  s.t = clamp(s.t, s.fault ? 507 : s.mode === 'arena' ? 300 : 0, s.clip.end);
-  for (let key of ['view', 'mode', 'speed'])
+  s.t = clamp(s.t, s.fault ? 507 : s.mode === 'twin' ? 300 : 0, s.clip.end);
+  for (const b of $all('[data-bench]')) b.setAttribute('aria-pressed', s.mode === b.dataset.bench);
+  for (let key of ['view', 'speed'])
     for (let b of $all('[data-' + key + ']'))
       b.setAttribute('aria-pressed', String(s[key]) === b.dataset[key]);
-  $('lang').setAttribute('aria-pressed', s.lang);
-  $('register').textContent = reg('RN', 'Φ');
-  $('ledgerName').textContent = reg('Limits', 'Nēpsis');
   $('chassis').setAttribute('aria-pressed', s.bone);
   $('shell').classList.toggle('bone', s.bone);
   $('finish').textContent = s.bone ? 'Bone' : 'Vigil';
@@ -499,14 +472,12 @@ function reflect() {
   let items = [];
   if (s.view === 2) {
     items =
-      s.mode === 'arena'
+      s.mode === 'twin'
         ? [['volume', '64 · Δ water', 'Cₜ · 64 approximate water rollout paths']]
         : [
             ['loop', 'Cardiac'],
             ['drift', 'Salt + breath'],
-            ...(s.fault
-              ? []
-              : [['volume', reg('64 paths', 'Cₜ · 64'), 'Cₜ · 64 approximate water rollout paths']]),
+            ...(s.fault ? [] : [['volume', '64 paths', 'Cₜ · 64 approximate water rollout paths']]),
           ];
   } else if (s.mode === 'forge')
     items = [
@@ -517,15 +488,15 @@ function reflect() {
   else
     items = s.fault
       ? [['ra', 'RA detail']]
-      : s.mode === 'arena'
+      : s.mode === 'twin'
         ? [['debrief', 'Compare']]
         : s.view === 1
           ? [
-              ['holds', s.structure.holds.length + ' seals'],
+              ['holds', s.structure.holds.length + ' holds'],
               ['balance', 'Closure'],
             ]
-          : [['vitals', reg('Observation', 'Kept light')]];
-  if (s.mode === 'arena') items.push(['gym', 'Agent gym']);
+          : [['vitals', 'Encounter files']];
+  if (s.mode === 'twin') items.push(['gym', 'Agent gym']);
   options.innerHTML = items
     .map(
       ([k, v, tip]) =>
@@ -543,7 +514,7 @@ function reflect() {
         s.graph = k;
         reflect();
       } else if (k === 'debrief') comparison();
-      else if (k === 'vitals') chart(s.clip.observations, 'GP 19 · Novel 03');
+      else if (k === 'vitals') files();
       else focus(k);
     };
   if (s.mode === 'forge') forgeControls();
@@ -551,9 +522,10 @@ function reflect() {
   else rig();
   $('tapeKey').textContent = s.fault
     ? 'B1 · 510 s jump'
-    : s.mode === 'arena'
+    : s.mode === 'twin'
       ? 'GP 19 · paired histories'
-      : reg('Known at cursor', 'as_of(t)') + ' · 305 s fork';
+      : 'Known at cursor' + ' · 305 s fork';
+  $('files').disabled = s.fault;
   $('tapeKey').title = 'as_of(t) · observations available at the replay cursor; maneuver fork at 305 s';
   $('restore').disabled = !s.mark;
   scope.sync();
@@ -575,7 +547,7 @@ function paper(title, html) {
   openDrawer(title).innerHTML = '<div class="paper">' + html + '</div>';
 }
 function inspector(start, id) {
-  inspect(openDrawer('Builder’s Forge · Engine inspector'), s, start, id);
+  inspect(openDrawer('Bench · Engine inspector'), s, get, start, id);
 }
 function table(head, rows) {
   return (
@@ -666,12 +638,12 @@ function ranking() {
   const p = s.belief.policies;
   if (s.t < 300) return paper('Test selection', '<p>Evidence becomes available at 300 s.</p>');
   paper(
-    reg('Expected information gain', 'Praxis · Diakrisis'),
+    'Expected information gain',
     `<p>GP 19 · synthetic pilot. Checks are ranked by utility. The recorded choices are fixed at 300 s. Select a row to arm its replay.</p>
- ${[0, ...(s.mode === 'arena' && s.applied ? [1] : [])]
+ ${[0, ...(s.mode === 'twin' && s.applied ? [1] : [])]
    .map(
      (i) =>
-       `<h3>${i ? 'Mask B' : s.mode === 'arena' ? 'Mask A' : 'Novel 03'}</h3>${table(
+       `<h3>${i ? 'Mask B' : s.mode === 'twin' ? 'Mask A' : 'Novel 03'}</h3>${table(
          ['Check', 'Action kind', 'EIG', 'Utility'],
          current(i).rank.map((r) => [
            `<button data-stage="${actionName(r.action)}">${pretty(actionName(r.action))}</button>`,
@@ -692,14 +664,14 @@ function ranking() {
     };
 }
 function beliefPanel(channel = 1) {
-  if (s.mode === 'arena' && !s.applied && !s.unveil) return comparison();
+  if (s.mode === 'twin' && !s.applied && !s.unveil) return comparison();
   if (s.t < 300) return paper('Belief', '<p>The 300 s evidence window is still open.</p>');
   const p = current(),
     fields = ['pressure_fall', 'rate_rise', 'late_pressure', 'late_rate'];
   paper(
-    reg('Belief · ng.belief/1', 'Theoria · Lent Light'),
+    'Belief · ng.belief/1',
     `<h3>${pretty(s.plan)} · 64 particle paths · approximate</h3>
- <p>Change in water since the 305 s branch, in mL. Every filament is one pool-only RK4 rollout. Dashed lines bound the central sample range. ${s.mode === 'arena' ? 'Silver is mask A. Pale blue is mask B.' : ''}</p>
+ <p>Change in water since the 305 s branch, in mL. Every filament is one pool-only RK4 rollout. Dashed lines bound the central sample range. ${s.mode === 'twin' ? 'Silver is mask A. Pale blue is mask B.' : ''}</p>
  <div>${['Leg vein', 'Leg interstitium', 'Central vein'].map((n, i) => `<button data-channel="${i}" class="${channel === i ? 'chosen' : ''}">${n}</button>`).join('')}</div>
  <canvas id="paths"></canvas><div class="controlRow"><code id="pathRange"></code><code>Time from maneuver · seconds</code></div>
  <h3>Standing challenge · Cₜ</h3>
@@ -713,7 +685,7 @@ function beliefPanel(channel = 1) {
  )}
  <p>These projections are conditioned once, at 300 s. No new model runs during playback. Recorded sit and tilt comparisons end 33 s after the maneuver. Model paths beyond that point have no paired recording here.</p><button id="goLens">Open memory ablation</button>`,
   );
-  const other = s.mode === 'arena' ? current(1) : null;
+  const other = s.mode === 'twin' ? current(1) : null;
   cone($('paths'), p, s.plan, other, channel);
   const vals = [p, ...(other ? [other] : [])].flatMap((q) =>
     q.cones[s.plan].flatMap((a) => a.map((x) => x[channel])),
@@ -765,83 +737,51 @@ function comparison() {
  <p>The difference in the early falls is small relative to the individual numerical floors. The replay cannot prove these histories are clinically distinguishable.</p>`,
   );
 }
-const entries = new WeakMap();
-function chart(c, title) {
-  if (!entries.has(c)) entries.set(c, []);
-  const log = entries.get(c);
-  let active = null;
-  function draw() {
-    const i = at(c.available, s.t);
-    const known = log
-      .map((versions, id) => ({ id, item: versions.findLast((v) => v.charted <= s.t) }))
-      .filter((x) => x.item);
-    $('notes').innerHTML = known.length
-      ? table(
-          ['Care', 'Charted', 'Session note', 'Version'],
-          known.map(({ id, item }) => [
-            clock(item.care),
-            clock(item.charted),
-            ehtml(item.text),
-            `<button data-amend="${id}">v${item.version} · Amend</button>`,
-          ]),
-        )
-      : '';
-    for (let b of $all('[data-amend]'))
-      b.onclick = () => {
-        active = log[+b.dataset.amend];
-        $('noteText').value = active.findLast((v) => v.charted <= s.t).text;
-        $('noteSubmit').textContent = 'Apply amendment';
-        $('noteText').focus();
-      };
-    $('chartRows').innerHTML = table(
-      ['Available', 'Pulse · bpm', 'MAP · mmHg*', 'Filtration · mL/s'],
-      Array.from({ length: Math.max(0, Math.min(30, i + 1)) }, (_, k) => [
-        clock(c.available[i - k]),
-        fixed(c.hr[i - k], 2),
-        fixed(c.map[i - k], 2),
-        fixed(c.filtration[i - k], 4),
-      ]),
-    );
-    $('asof').textContent = clock(s.t);
-    active = null;
-    $('noteText').value = '';
-    $('noteSubmit').textContent = 'Chart note';
-  }
-  paper(
-    reg('Chart at cursor · ', 'Chart as_of(t) · ') + title,
-    `<h3>Arrived observations · <span id="asof"></span></h3>
- <input type="range" id="chartRange" min="${s.fault ? 507 : s.mode === 'arena' ? 300 : 0}" max="${s.clip.end}" step=".01" value="${s.t}" aria-label="Chart as of time">
- <p>1 Hz · synchronous replay. Readings appear at recorded availability. There is no separate network arrival log. *Pressure units follow the capture convention.</p>
- <form id="newNote"><input type="text" maxlength="240" id="noteText" required aria-label="Simulation note" placeholder="Simulation note · this session only" style="width:min(100%,460px);padding:8px;background:#112525;border:1px solid #447467;border-radius:4px"> <button id="noteSubmit">Chart note</button></form>
- <div id="notes"></div>
- <div id="chartRows"></div>`,
-  );
-  draw();
-  $('chartRange').oninput = (e) => {
-    seek(+e.target.value);
-    draw();
-  };
-  $('newNote').onsubmit = (e) => {
-    e.preventDefault();
-    const text = $('noteText').value.trim();
-    if (!text) return;
-    if (!active) {
-      active = [];
-      log.push(active);
+async function files() {
+  const key = clipKey('novel_03', s.action);
+  const panel = openDrawer('Encounter files · ' + clock(s.t));
+  try {
+    const path = 'bedside/' + key + '/tree?as_of=' + s.t;
+    const tree = await get(path);
+    if (!$('drawer').open) return;
+    panel.innerHTML = '<div class="file-browser"><nav></nav><pre></pre></div>';
+    const nav = panel.querySelector('nav');
+    function display(path) {
+      panel.querySelector('pre').textContent = tree[path];
+      for (const b of nav.children) b.setAttribute('aria-pressed', b.textContent === path);
     }
-    active.push({ version: active.length + 1, care: active[0]?.care ?? s.t, charted: s.t, text });
-    draw();
-  };
+    const copy = document.createElement('button');
+    copy.textContent = 'Copy agent command';
+    copy.onclick = async () => {
+      const command = `curl -fsS -H 'X-Reader: ${sessionStorage.reader}' '${location.origin}/api/${path}'`;
+      try {
+        await navigator.clipboard.writeText(command);
+        copy.textContent = 'Copied';
+      } catch {
+        panel.querySelector('pre').textContent = command;
+      }
+    };
+    nav.append(copy);
+    for (const path of Object.keys(tree)) {
+      const b = document.createElement('button');
+      b.textContent = path;
+      b.onclick = () => display(path);
+      nav.append(b);
+    }
+    display('index.txt');
+  } catch (e) {
+    panel.textContent = e.message;
+  }
 }
 function sources() {
   const c = s.clip;
   paper(
     'Source log · Synthetic recordings',
     `<h3>One instrument, separate captures</h3>
- <p>The main clock scrubs the recorded patient. The independent 100 Hz strip and chart use elapsed seconds from their own admissions and stop at 600 s. No channels are spliced into State. The body drawing is a spatial guide to grouped pools. Leg interstitium has a 631 s memory in the GP 04 audit. The sympathetic trace uses accepted step samples at up to 20 Hz.</p>
+ <p>The main clock scrubs the recorded patient. The independent 100 Hz strip uses its own clock and stops at 600 s. Files follow the selected GP 19 replay. Its 1 Hz readings arrive at availability. The separate 307caf19 archive is retained for reference. No channels are spliced into State. The body drawing is a spatial guide to grouped pools. Leg interstitium has a 631 s memory in the GP 04 audit. The sympathetic trace uses accepted step samples at up to 20 Hz.</p>
  <p><b>Current replay</b> · ${ehtml(c.title)} · ${c.t.length} accepted edges. ${c.shared?.steps ? 'The first ' + c.shared.steps + ' accepted steps match the paired control.' : ''} Every quantity holds its last arrived or accepted value. Motion in the pipes encodes signed interval flow.</p>
  <p><b>Phase space</b> · NC 42 uses recorded heartbeat phase around the axle, chamber water for radius, ventricular pressure for height and leg vein change for lateral offset. Teal shows the left ventricle and ivory the right. Its independent 50 s strip wraps at the end and opens at 10 s on the initial clock. NC 110 plots respiratory phase with sodium and chloride changes from admission in engine units. The paired water view plots square-root elapsed time against the leg vein change relative to the particle median, with an asinh scale. Depth combines interstitial and central water changes. Pale broken paths are approximate. The solid line is the recording.</p>
- <p><b>Controls</b> · 1, 2, 3 change projection. Space runs or stops. Arrow keys move one second. L switches register, B changes chassis and R resets the camera. Escape dismisses the first-flight lamp permanently. Drag to turn, use the wheel to zoom. Mark and Recall store a replay location locally. The tape expands 300–338 s to reveal the branch. MAX runs at 32×.</p>
+ <p><b>Controls</b> · 1, 2, 3 change projection. Space runs or stops. Arrow keys move one second. B changes chassis and R resets the camera. Escape dismisses the first-flight lamp permanently. Drag to turn, use the wheel to zoom. Mark and Recall store a replay location locally. The tape expands 300–338 s to reveal the branch. MAX runs at 32×.</p>
  <p>Repository · ${s.live.git?.data?.head || 'reading…'} · GP 19 artifact version ${s.belief.sourceCommit.slice(0, 8)} predates the name ng.belief/1. Its original bytes and random domain are preserved.</p>
  ${[
    [c.title, c.source],
@@ -894,7 +834,7 @@ function ledger(focusKey = '') {
       .join('') +
     '</tbody></table></div>';
   paper(
-    reg('Limits & unmodeled channels', 'Nēpsis · Resistance ledger'),
+    'Limits & unmodeled channels',
     `<h3>What the instrument cannot claim</h3>
  <p>These are research recordings of synthetic fixtures. The engine’s water balance can close while concentrations drift. A bright trace gives no assurance of clinical validity.</p>
  ${limitsTable}
@@ -907,7 +847,7 @@ function ledger(focusKey = '') {
   };
   $('salt').onclick = () => {
     $('drawer').close();
-    setMode('bed');
+    setMode('study');
     s.view = 2;
     s.phase = 'drift';
     s.graph = '';
@@ -917,13 +857,13 @@ function ledger(focusKey = '') {
 }
 
 function seek(t) {
-  s.t = clamp(t, s.fault ? 507 : s.mode === 'arena' ? 300 : 0, s.clip.end);
+  s.t = clamp(t, s.fault ? 507 : s.mode === 'twin' ? 300 : 0, s.clip.end);
   setPlay(false);
-  if (s.mode === 'arena' && s.t > 300 && !s.applied) {
+  if (s.mode === 'twin' && s.t > 300 && !s.applied) {
     s.applied = true;
     reflect();
   }
-  if (s.mode === 'arena' && s.t <= 300 && s.applied) {
+  if (s.mode === 'twin' && s.t <= 300 && s.applied) {
     s.applied = false;
     reflect();
   }
@@ -931,19 +871,16 @@ function seek(t) {
 }
 function controls() {
   for (let b of $all('[data-view]')) b.onclick = () => setView(+b.dataset.view);
-  for (let b of $all('[data-mode]')) b.onclick = () => setMode(b.dataset.mode);
+  for (let b of $all('[data-bench]')) b.onclick = () => setMode(b.dataset.bench);
   for (let b of $all('[data-speed]'))
     b.onclick = () => {
       s.speed = +b.dataset.speed;
       for (const k of $all('[data-speed]')) k.setAttribute('aria-pressed', k === b);
     };
   $('play').onclick = () => setPlay(!s.playing);
-  $('lang').onclick = () => {
-    s.lang = !s.lang;
-    reflect();
-  };
   $('chassis').onclick = () => {
     s.bone = !s.bone;
+    sessionStorage.finish = s.bone ? 'bone' : 'vigil';
     reflect();
   };
   $('info').onclick = sources;
@@ -956,7 +893,7 @@ function controls() {
     $('content').replaceChildren();
     dirty = true;
   });
-  $('chart').onclick = () => chart(s.clips.chart, '307caf19');
+  $('files').onclick = files;
   $('waveInfo').onclick = () => {
     const c = s.clips.wave,
       i = at(c.available, s.t);
@@ -973,7 +910,7 @@ function controls() {
       ),
     );
     try {
-      localStorage.setItem('sanctum-1', JSON.stringify(s.mark));
+      localStorage.setItem('sanctum-bench-v2', JSON.stringify(s.mark));
     } catch {}
     $('restore').disabled = false;
     dirty = true;
@@ -997,7 +934,7 @@ function controls() {
         .sort((a, b) => a[1] - b[1])[0];
       const act = lane[0].toLowerCase();
       if (lane[1] < 13) {
-        if (s.mode !== 'arena') {
+        if (s.mode !== 'twin') {
           s.action = s.plan = act;
         } else s.action = act === 'wait' ? 'wait' : s.plan === 'wait' ? 'stand' : s.plan;
         s.applied = true;
@@ -1017,10 +954,7 @@ function controls() {
     if ($('drawer').open || e.ctrlKey || e.altKey || e.metaKey) return;
     const key = e.key.toLowerCase();
     if (['1', '2', '3'].includes(key)) setView(+key);
-    else if (key === 'l' || (key === 'tab' && !e.shiftKey && document.activeElement === document.body)) {
-      e.preventDefault();
-      $('lang').click();
-    } else if (key === 'b') $('chassis').click();
+    else if (key === 'b') $('chassis').click();
     else if (key === 'r') scope.reset();
     else if (key === ' ' && (!e.target.matches('button') || s.playing)) {
       e.preventDefault();
@@ -1053,7 +987,7 @@ function tick(time) {
       wave($('wave'), s.clips.wave, elapsed);
       tape(s);
       last2d = time;
-      $('chartTime').textContent = clock(Math.floor(elapsed), false);
+      $('chartTime').textContent = clock(Math.floor(s.t), false);
       if (s.fault) drawFault();
       if ($('ticks')) cadence($('ticks'), s.ratio, s.t);
     }
@@ -1071,8 +1005,21 @@ function tick(time) {
   dirty = false;
   requestAnimationFrame(tick);
 }
-async function main() {
-  grain();
+export async function startBench(request) {
+  get = request;
+  const saved = JSON.parse(sessionStorage.resume || 'null');
+  if (saved) {
+    s.action = s.plan = saved.action;
+    s.t = saved.t;
+    s.applied = saved.applied;
+  }
+  $('shell').classList.remove('clinical');
+  document.querySelector('.submark').textContent = '· OIKONOMIA';
+  $('bay').insertAdjacentHTML(
+    'beforebegin',
+    '<div id="benchTabs" class="bank"><button class="key" data-bench="forge">Build</button><button class="key" data-bench="study">Replay</button><button class="key" data-bench="twin">Twins</button></div>',
+  );
+  poll();
   const [body, tickets, b] = await Promise.all([get('structure'), get('tickets'), get('belief')]);
   s.structure = body;
   s.tickets = tickets;
@@ -1090,7 +1037,7 @@ async function main() {
     ].map(load),
   );
   try {
-    const mark = JSON.parse(localStorage.getItem('sanctum-1'));
+    const mark = JSON.parse(localStorage.getItem('sanctum-bench-v2'));
     if (mark && s.clips[clipKey('novel_03', mark.action)]) s.mark = mark;
   } catch {}
   try {
@@ -1116,11 +1063,6 @@ async function main() {
   });
   requestAnimationFrame(tick);
 }
-poll();
-main().catch((e) => {
-  console.error(e);
-  $('error').textContent = 'Instrument stopped · ' + e.message + ' · Check WebGL2 and local recordings.';
-});
 
 function download(name, record) {
   const link = document.createElement('a');
@@ -1188,14 +1130,15 @@ function gym() {
    q
      ? `<h3>Trial ${i + 1} / ${ids.length} · ${q.from} → ${q.action} at ${q.at_s} s</h3>
  <p>At 300 s the recorded monitor reads <b>${fixed(q.bpm, 2)} bpm</b> and <b>${fixed(q.pressure_mmHg, 2)} mmHg</b>. Estimate the largest three-beat mean pressure fall relative to the waiting branch in the first 30 seconds after the maneuver.</p>
- <form id="guess"><label>Pressure fall <input id="prediction" type="number" step="any" required placeholder="mmHg" style="width:120px;padding:7px;background:#102b2c;border:1px solid #548982;border-radius:4px"></label> <button>Score estimate</button></form>`
+ <form id="guess"><label>Pressure fall <input id="prediction" type="number" step="any" required placeholder="mmHg" style="width:120px;padding:7px;background:#102b2c;border:1px solid #548982;border-radius:4px"></label> <button>Check prediction</button></form>`
      : '<h3>Round complete</h3>'
  }
  <p>Local synthetic exercise. Only the trial inputs appear before scoring. Each teacher floor is the difference between two step caps. Differences below it cannot resolve a winner.</p>
- <details><summary>Evaluate your own agent</summary><p>Use the twelve debrief-free inputs. Supply a JSON object with one finite pressure fall in mmHg for each case ID. The model and teacher never appear in the input file. Scoring replaces this round and stays in this browser.</p>
+ <button id="gymFiles">Open bedside files</button><details><summary>Evaluate your own agent</summary><p>Use the twelve debrief-free inputs. Supply a JSON object with one finite pressure fall in mmHg for each case ID. The model and teacher never appear in the input file. Scoring replaces this round and stays in this browser.</p>
  <button id="blind">Save inputs</button><input type="file" id="agentIn" accept=".json,application/json" aria-label="Load agent predictions"><p role="alert" id="agentError"></p></details>
  ${summary}`,
   );
+  $('gymFiles').onclick = files;
   if (q)
     $('guess').onsubmit = (e) => {
       e.preventDefault();

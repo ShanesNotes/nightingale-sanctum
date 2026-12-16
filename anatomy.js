@@ -17,11 +17,28 @@ const anchors = {
   muscle: [-1.42, 2, 0.1],
 };
 
+const light = `
+uniform float masked;
+uniform float lent;
+uniform float reserve;
+const vec3 ice = vec3(184.,216.,235.)/255.;
+const vec3 kept = vec3(121.,225.,201.)/255.;
+// Preserve additive brightness while letting the glass show through dim contours.
+vec4 translucent(vec3 color) {
+  float a = lent>.5 ? clamp(max(color.r,max(color.g,color.b)),.15,1.) : 1.;
+  return vec4(color/a,a);
+}
+float unveil(float y) {
+  float progress = 1.-masked;
+  float front = clamp(.5-y*.1,0.,1.);
+  return lent>.5 ? smoothstep(0.,1.,1.85*progress-.85*front) : progress;
+}`;
+
 const shellVS = `
+${light}
 attribute vec3 ink;
 attribute float kind;
 uniform vec4 chambers;
-uniform float masked;
 varying vec3 vNormal;
 varying vec3 pigment;
 varying vec2 grid;
@@ -42,7 +59,7 @@ void main(){
     else if(kind < 5.5){ center = vec3(-.025,2.114,.45); amount = chambers.z; }
     else { center = vec3(.217,2.076,.41); amount = chambers.w; }
     if (amount>=0.) {
-      float reveal = clamp(1.-masked, 0., 1.);
+      float reveal = unveil(center.y);
       float s = mix(1., pow(.15+1.05*amount,.3333333), reveal);
       p = center + (p-center)*s;
     }
@@ -52,6 +69,7 @@ void main(){
 }`;
 
 const shellFS = `
+${light}
 varying vec3 vNormal;
 varying vec3 pigment;
 varying vec2 grid;
@@ -59,7 +77,6 @@ varying float layer;
 varying float height;
 varying float amount;
 uniform float leg;
-uniform float masked;
 uniform float fault;
 uniform float diffMode;
 uniform vec4 diffChambers;
@@ -75,31 +92,40 @@ void main() {
   vec2 stroke = (1.-smoothstep(vec2(.02),vec2(.50),d)) *
       (1.-smoothstep(vec2(.22),vec2(.65),width));
   float hatch = max(stroke.x,stroke.y);
-  float reveal = clamp(1.-masked, 0., 1.);
+  float reveal = unveil(height);
   vec3 c = pigment;
   float value;
   if(layer < 1.5) {
     value = .038 + .075*key + .56*contour + .15*grazing + .085*hatch;
     vec3 outCol = c*value;
+    if(lent>.5) {
+      float etch = .033 + .059*key + .79*contour + .13*grazing + .118*hatch;
+      float intensity = etch*mix(.85,.61,reveal);
+      if(layer>.5) {
+        float calf = smoothstep(-4.8,-3.8,height)*(1.-smoothstep(-3.35,-1.,height));
+        intensity += reserve*calf*(.19+.20*stroke.y+.26*grazing)*(1.-.65*reveal);
+      }
+      outCol = ice*intensity*pigment.g/.78;
+    }
     if(layer>.5 && leg>=0. && reveal>.001) {
       float edge = mix(-5.,-.16,leg);
       float under = 1.-smoothstep(edge-.085,edge+.025,height);
       float line = 1.-smoothstep(.003,.036,abs(edge-height));
       float seamFade = clamp(pigment.g/.73, 0., 1.);
       float w = pow(max(clamp(diffLeg, 0., 1.), .0001), 1.15) * step(.001, diffLeg) * diffMode;
-      vec3 fillCol = mix(vec3(.34,.95,.86), vec3(.96,.74,.34), .90*w);
+      vec3 fillCol = mix(lent>.5 ? kept : vec3(.34,.95,.86), vec3(.96,.74,.34), .90*w);
       float fillGain = 1. + .28*w;
       float rimTint = .55 + .25*w;
       outCol = mix(outCol, fillCol*value, rimTint*under*reveal);
       float fillAmt = (.26*under + .16*contour*under + .06*under*hatch + .68*line) * reveal * seamFade * fillGain;
       outCol += fillCol*fillAmt;
     }
-    gl_FragColor = vec4(outCol,1.);
+    gl_FragColor = translucent(outCol*mix(1.,.88+.12*reveal,lent));
     return;
   }
   if (layer>2.5) {
     float light = amount<0. ? .95 : .78+.42*amount;
-    vec3 baseCol = c;
+    vec3 baseCol = mix(c,kept,lent);
     vec3 rimCol = mix(baseCol, vec3(.96,.98,.96), .58);
     float gain = 1.;
     float alpha = .95*reveal;
@@ -119,17 +145,25 @@ void main() {
     }
     vec3 edge = rimCol*(.78*rim*grazing + .22*rim + .12*hatch);
     vec3 volume = baseCol*(.46+.48*key+.14*grazing)*light;
-    gl_FragColor = vec4((edge+volume)*gain, alpha);
+    vec3 color = (edge+volume)*gain;
+    if(lent>.5) {
+      color = mix(ice, color, reveal);
+      alpha += (1.-reveal)*(.12+.57*contour+.09*hatch);
+    }
+    gl_FragColor = vec4(color, alpha);
     return;
   }
   value = (.05 + .07*key + .56*contour + .10*grazing + .06*hatch) * .40;
   value *= 1. - .72*masked;
-  gl_FragColor = vec4(c*value,1.);
+  gl_FragColor = translucent(lent>.5
+    ? ice*pigment.g*(.045+.24*contour+.044*hatch)*.75
+    : c*value);
 }`;
 
 // Extrude center lines in the camera plane. Every stroke includes its own
 // antialiased highlight and penumbra, even when the model is turned.
 const traceVS = `
+${light}
 attribute vec3 direction;
 attribute vec3 ink;
 attribute vec3 pen;
@@ -138,7 +172,6 @@ varying float side;
 varying float group;
 varying float height;
 uniform float vein;
-uniform float masked;
 void main() {
   vec3 dv = mat3(modelViewMatrix) * direction;
   vec2 ortho = vec2(-dv.y,dv.x) / max(.00001,length(dv.xy));
@@ -146,7 +179,7 @@ void main() {
   group = pen.z;
   float spread = 1.;
   if(group>.5 && group<1.5 && vein>=0.) {
-    spread = mix(1., .78+vein*1.18, clamp(1.-masked, 0., 1.));
+    spread = mix(1., .78+vein*1.18, unveil(position.y));
   }
   p.xy += ortho*pen.x*pen.y*spread;
   pigment = ink;
@@ -155,13 +188,13 @@ void main() {
   gl_Position = projectionMatrix * p;
 }`;
 const traceFS = `
+${light}
 varying vec3 pigment;
 varying float side;
 varying float group;
 varying float height;
 uniform float sym;
 uniform float vein;
-uniform float masked;
 uniform float diffMode;
 uniform float diffVein;
 uniform float diffSym;
@@ -182,8 +215,12 @@ void main() {
     : isPlate
       ? (.64*shaft + .14*shine + .06*glow)
       : (.58*shaft + .14*shine + .06*glow);
-  float reveal = clamp(1.-masked, 0., 1.);
+  float reveal = unveil(height);
   vec3 c = pigment;
+  if(lent>.5) {
+    float intensity = max(c.r,max(c.g,c.b));
+    c = (isVein || isSym ? kept : ice)*intensity;
+  }
   if (isVein) {
     value *= (vein>=0. ? (.85+.85*vein) : .22) * reveal;
     float w = pow(max(clamp(diffVein, 0., 1.), .0001), 1.15) * step(.001, diffVein) * diffMode;
@@ -202,7 +239,14 @@ void main() {
   } else {
     value *= 1. - .86*masked;
   }
-  gl_FragColor = vec4(value*c,1.);
+  vec3 color = value*c;
+  if(lent>.5 && isVein) {
+    float gap = abs(fract(height*5.)-.5);
+    float dash = 1.-smoothstep(.18,.33,gap);
+    float pooling = (.15+.56*reserve)*(.20*glow+.80*shaft);
+    color += ice*dash*pooling*(1.-reveal);
+  }
+  gl_FragColor = translucent(color);
 }`;
 
 function drawable(geometry, vs, fs, uniforms, order) {
@@ -1503,6 +1547,8 @@ export function anatomy() {
     sym: { value: -1 },
     vein: { value: -1 },
     masked: { value: 0 },
+    lent: { value: 0 },
+    reserve: { value: 0 },
     fault: { value: 0 },
     diffMode: { value: 0 },
     diffChambers: { value: new T.Vector4(0, 0, 0, 0) },
@@ -1525,17 +1571,19 @@ export function anatomy() {
         : frame.masked
           ? 1
           : 0;
-      const hardMask = Boolean(frame.masked) && maskMix >= 0.99;
+      const hardMask = Boolean(frame.masked);
       const sample = (key) =>
         hardMask || !Number.isFinite(frame[key]) ? -1 : T.MathUtils.clamp(frame[key], 0, 1);
       const flag = (v) =>
         typeof v === 'number' && Number.isFinite(v) ? T.MathUtils.clamp(v, 0, 1) : v ? 1 : 0;
-      const d = frame.diff || {};
+      const d = hardMask ? {} : frame.diff || {};
       u.chambers.value.set(sample('ra'), sample('la'), sample('rv'), sample('lv'));
       u.leg.value = sample('vein' in frame && !('inter' in frame) ? 'leg' : 'inter');
       u.sym.value = sample('sym');
       u.vein.value = sample('vein' in frame ? 'vein' : 'leg');
-      u.masked.value = maskMix;
+      u.masked.value = hardMask ? 1 : maskMix;
+      u.lent.value = frame.lent ? 1 : 0;
+      u.reserve.value = flag(frame.reserve);
       u.fault.value = frame.fault && !hardMask ? 1 : 0;
       u.diffMode.value = frame.diffMode ? 1 : 0;
       u.diffChambers.value.set(flag(d.ra), flag(d.la), flag(d.rv), flag(d.lv));

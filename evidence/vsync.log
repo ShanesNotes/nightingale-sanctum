@@ -1,10 +1,14 @@
-{"mode":"bed","projection":3,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.592,"p50":1.5,"p95":2.4,"p99":3.8,"max":6},"fps":60}
-{"mode":"bed","projection":1,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.8,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.56,"p50":1.5,"p95":2.4,"p99":2.5,"max":2.8},"fps":60}
-{"mode":"bed","projection":2,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.699,"p50":1.7,"p95":2.5,"p99":2.8,"max":2.9},"fps":60}
-{"mode":"arena","projection":3,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.8,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.965,"p50":1.9,"p95":3.2,"p99":3.6,"max":5.3},"fps":60}
-{"mode":"arena","projection":1,"delivery":{"count":113,"mean":16.813,"p50":16.7,"p95":16.8,"p99":16.8,"max":33.4},"cpu":{"count":113,"mean":2.7,"p50":2.4,"p95":4.9,"p99":6.5,"max":13.3},"fps":59.48}
-{"mode":"arena","projection":2,"delivery":{"count":114,"mean":16.665,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":2.183,"p50":2.2,"p95":3.7,"p99":4.4,"max":4.8},"fps":60.01}
-{"mode":"forge","projection":3,"delivery":{"count":115,"mean":16.666,"p50":16.7,"p95":16.8,"p99":16.8,"max":16.8},"cpu":{"count":115,"mean":1.465,"p50":1.6,"p95":2.4,"p99":2.7,"max":3.3},"fps":60}
-{"mode":"forge","projection":1,"delivery":{"count":115,"mean":16.665,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":115,"mean":1.543,"p50":1.7,"p95":2.4,"p99":2.7,"max":2.9},"fps":60.01}
-{"mode":"forge","projection":2,"delivery":{"count":115,"mean":16.665,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":115,"mean":1.719,"p50":1.7,"p95":2.8,"p99":3.3,"max":3.9},"fps":60.01}
+job: slot 1 of 2, fuse 10G a job and 16G for all jobs
+{"mode":"bed","projection":3,"delivery":{"count":114,"mean":16.667,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":2.72,"p50":2.2,"p95":7.3,"p99":8.7,"max":10},"fps":60}
+{"mode":"chart","projection":3,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.8,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":2.675,"p50":2.1,"p95":7.6,"p99":9.2,"max":9.9},"fps":60}
+{"mode":"debrief","projection":3,"delivery":{"count":114,"mean":16.667,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":3.618,"p50":2.1,"p95":8.7,"p99":9.5,"max":9.9},"fps":60}
+{"mode":"twin","projection":3,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.7,"p99":16.7,"max":16.8},"cpu":{"count":114,"mean":1.705,"p50":1.4,"p95":3.4,"p99":5.9,"max":9},"fps":60}
+{"mode":"comparison","projection":3,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":3.23,"p50":2.3,"p95":8.5,"p99":9.4,"max":10.5},"fps":60}
+{"mode":"bench","projection":3,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.8,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.667,"p50":1.7,"p95":2.9,"p99":3.4,"max":4.7},"fps":60}
+{"mode":"bench","projection":1,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.8,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.635,"p50":1.5,"p95":2.9,"p99":4.1,"max":5.2},"fps":60}
+{"mode":"bench","projection":2,"delivery":{"count":114,"mean":16.667,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.792,"p50":1.8,"p95":2.9,"p99":3.1,"max":3.6},"fps":60}
+{"mode":"paired","projection":3,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":2.146,"p50":2.2,"p95":3.8,"p99":4.5,"max":6.3},"fps":60}
+{"mode":"paired","projection":1,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":2.289,"p50":2.3,"p95":5,"p99":5.8,"max":7.5},"fps":60}
+{"mode":"paired","projection":2,"delivery":{"count":115,"mean":16.666,"p50":16.7,"p95":16.8,"p99":16.8,"max":16.8},"cpu":{"count":115,"mean":1.986,"p50":1.5,"p95":5.6,"p99":6.6,"max":6.9},"fps":60}
 []
+job: exit 0 after 32 s; oom_kill 0

@@ -73,7 +73,7 @@ function frame(clip, s) {
   const t = s.t,
     index = at(clip.t, t),
     i = at(clip.observations.available, t);
-  const masked = s.mode === 'arena' && !s.unveil;
+  const masked = (s.bedside || s.mode === 'twin') && !s.unveil;
   const f = {
     clip,
     t,
@@ -81,6 +81,9 @@ function frame(clip, s) {
     hr: clip.observations.hr[i],
     map: clip.observations.map[i],
     masked,
+    lent: !!s.bedside,
+    reserve: s.reserves?.[clip === s.clip ? 0 : 1] || 0,
+    departure: !!s.departure,
     maskMix: masked ? 1 : 0,
     diffMode: false,
     diff: null,
@@ -88,12 +91,13 @@ function frame(clip, s) {
     travel: {},
     maxima: s.maxima,
   };
+  if (s.bedside && masked) return f;
   for (const [key, [min, max]] of Object.entries(spans)) f[key] = cap((clip[key][index] - min) / (max - min));
   if (clip.traffic) {
     const ti = at(clip.traffic.t, t);
     if (ti >= 0) f.sym = clip.traffic.value[ti] ?? f.sym;
   }
-  f.withhold = t < 300 || (s.mode === 'arena' && !s.applied && !s.unveil);
+  f.withhold = t < 300 || (s.mode === 'twin' && !s.applied && !s.unveil);
   if (s.view === 1 && !s.graph && !f.masked) {
     if (!travelCache.has(clip)) {
       const rows = {};
@@ -115,16 +119,19 @@ function readout(f, key, unit = 'mL', decimals = 1) {
 
 function twinValue(f, c, key, atBaseline) {
   if (key === 'hr') return atBaseline && Number.isFinite(c?.observed?.bpm) ? c.observed.bpm : f.hr;
-  if (key === 'map') return atBaseline && Number.isFinite(c?.observed?.pressure) ? c.observed.pressure : f.map;
+  if (key === 'map')
+    return atBaseline && Number.isFinite(c?.observed?.pressure) ? c.observed.pressure : f.map;
   if (key === 'sym')
-    return atBaseline && Number.isFinite(c?.state?.sympathetic_traffic) ? c.state.sympathetic_traffic : rawSym(f);
+    return atBaseline && Number.isFinite(c?.state?.sympathetic_traffic)
+      ? c.state.sympathetic_traffic
+      : rawSym(f);
   const sk = STATE_KEYS[key];
   if (atBaseline && sk && Number.isFinite(c?.state?.[sk])) return c.state[sk];
   return f.clip[key]?.[f.index];
 }
 
 function twinDiff(f0, f1, s) {
-  const atBaseline = s.t <= 300.001;
+  const atBaseline = Math.abs(s.t - 300) < 0.001;
   const ids = s.belief.twins;
   const cA = s.belief.cases[ids[0]],
     cB = s.belief.cases[ids[1]];
@@ -202,8 +209,8 @@ function shutterHtml(rows, s, enter) {
     .join('');
 
   const ids = s.belief.twins;
-  const histA = s.belief.cases[ids[0]]?.history || [];
-  const histB = s.belief.cases[ids[1]]?.history || [];
+  const histA = s.belief.cases[ids[0]].history.filter(([t]) => t <= s.t);
+  const histB = s.belief.cases[ids[1]].history.filter(([t]) => t <= s.t);
   const differsAt = (k) =>
     !histA[k] || !histB[k] || histA[k][0] !== histB[k][0] || histA[k][1] !== histB[k][1];
   const fmtHist = (hist) =>
@@ -268,7 +275,7 @@ function tags(s, f, w) {
   if (p === 'volume' && f.withhold) return [];
   if (p === 'volume')
     return [
-      ['end', 0.78, 0.25, s.lang ? 'Lent light' : 'Approx. model', '64 <small>paths</small>', 3, 'belief'],
+      ['end', 0.78, 0.25, 'Approx. model', '64 <small>paths</small>', 3, 'belief'],
       ['axis', 0.78, 0.72, 'Window', '300 <small>s</small>', 0, 'belief'],
     ];
   if (p === 'drift')
@@ -313,15 +320,15 @@ function vitals(f, s) {
 }
 
 function twin(f, i, s) {
-  const id = s.belief.twins[i];
-  const c = s.belief.cases[id];
-  const atBaseline = s.t <= 300.001;
+  const id = s.belief?.twins[i];
+  const c = s.belief?.cases[id];
+  const atBaseline = Math.abs(s.t - 300) < 0.001;
   const rawBpm = atBaseline && Number.isFinite(c?.observed?.bpm) ? c.observed.bpm : f.hr;
   const rawMap = atBaseline && Number.isFinite(c?.observed?.pressure) ? c.observed.pressure : f.map;
   const bpm = s.unveil ? rawBpm : q1(rawBpm);
   const map = s.unveil ? rawMap : q2(rawMap);
   const sideCls = i === 0 ? 'twin-a' : 'twin-b';
-  const head = s.unveil ? `${i ? 'B' : 'A'} · ${id.toUpperCase()}` : `MASK ${i ? 'B' : 'A'}`;
+  const head = s.unveil && !s.bedside ? `${i ? 'B' : 'A'} · ${id.toUpperCase()}` : `MASK ${i ? 'B' : 'A'}`;
   return `<div class="twin ${sideCls}">${head}<strong class="rec-primary">${fixed(bpm, 0)} <small>bpm</small></strong><strong class="rec-alt">${fixed(map, s.unveil ? 1 : 0)} <small>mmHg</small></strong></div>`;
 }
 
@@ -358,7 +365,7 @@ export function optics(s, click) {
   let changed = true,
     target = 1,
     scale = 1;
-  let maskMix = s.mode === 'arena' && !s.unveil ? 1 : 0,
+  let maskMix = (s.bedside || s.mode === 'twin') && !s.unveil ? 1 : 0,
     shutterStart = null,
     shutterFrom = maskMix,
     shutterTo = maskMix,
@@ -379,8 +386,8 @@ export function optics(s, click) {
   }
 
   function syncShutter(now = performance.now()) {
-    const inArena = s.mode === 'arena';
-    const want = inArena && !s.unveil ? 1 : 0;
+    const paired = s.bedside || s.mode === 'twin';
+    const want = paired && !s.unveil ? 1 : 0;
     if (s.mode !== lastMode) {
       maskMix = want;
       shutterFrom = want;
@@ -394,7 +401,7 @@ export function optics(s, click) {
     }
     if (s.unveil !== lastUnveil) {
       const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-      if (!inArena || reduced) {
+      if (!paired || reduced) {
         maskMix = want;
         shutterFrom = want;
         shutterTo = want;
@@ -430,8 +437,8 @@ export function optics(s, click) {
     sync();
   }
   function model(i) {
-    const subject = s.belief.twins[i],
-      clip = s.clips[clipKey(subject, s.action)];
+    const subject = s.belief?.twins[i],
+      clip = subject && s.clips[clipKey(subject, s.action)];
     let k =
       s.graph || s.view + '-' + i + (s.view === 2 ? s.phase + (s.phase === 'volume' ? s.action : '') : '');
     if (!models.has(k)) {
@@ -453,7 +460,7 @@ export function optics(s, click) {
   function sync() {
     resize();
     syncShutter();
-    const dual = s.mode === 'arena';
+    const dual = s.mode === 'twin';
     const key = s.view + '-' + s.mode + '-' + s.phase + '-' + s.graph + '-' + s.action;
     if (key !== pose) {
       for (let item of figures) scene.remove(item.group);
@@ -461,7 +468,17 @@ export function optics(s, click) {
       for (let item of figures) scene.add(item.group);
       defaults();
       pose = key;
-      target = s.mode === 'forge' ? 0.89 : dual ? (s.view === 3 ? 0.94 : s.view === 1 && !s.graph ? 1 : 0.86) : 1;
+      target = s.bedside
+        ? 1
+        : s.mode === 'forge'
+          ? 0.89
+          : dual
+            ? s.view === 3
+              ? 0.94
+              : s.view === 1 && !s.graph
+                ? 1
+                : 0.86
+            : 1;
       hoveredLeader = null;
       focusedLeader = null;
       setActiveLeader(null);
@@ -479,6 +496,14 @@ export function optics(s, click) {
     return [Math.round(((V.x + 1) * w) / 2), Math.round(((1 - V.y) * h) / 2)];
   }
   function overlay(frames, dirty, diffData) {
+    if (s.bedside && frames.length === 1) {
+      if ($('hud').childNodes.length) {
+        $('hud').replaceChildren();
+        $('leaders').replaceChildren();
+        $('labels').replaceChildren();
+      }
+      return;
+    }
     const f = frames[0],
       dual = frames.length > 1,
       probe = s.view === 2 && s.phase !== 'volume';
@@ -501,7 +526,7 @@ export function optics(s, click) {
       '|' +
       (s.fault && s.t >= s.clip.end ? 1 : 0) +
       '|' +
-      s.lang;
+      s.bedside;
     if (probe || s.view === 3 || (dual && s.unveil)) key += ':' + Math.floor(s.t * 20);
     if (!dirty && key === prev) return;
     prev = key;
@@ -529,7 +554,7 @@ export function optics(s, click) {
       let status = '';
       if (s.fault) status = s.t >= s.clip.end ? 'No admissible step' : 'NC 112 · Right atrium drain';
       else if (s.view === 2 && s.phase === 'volume' && f.withhold) status = 'Awaiting 300 s evidence';
-      else if (s.view === 1 && !s.graph) status = '30 pools · 138 seals';
+      else if (s.view === 1 && !s.graph) status = '30 pools · 138 holds';
       statusEl.textContent = status;
       statusEl.hidden = !status;
       statusEl.classList.toggle('alarm', Boolean(s.fault && status));
@@ -663,7 +688,7 @@ export function optics(s, click) {
     syncShutter(now);
     let shutterActive = false;
     if (shutterStart !== null) {
-      const p = clamp((now - shutterStart) / SHUTTER_MS, 0, 1);
+      const p = clamp((now - shutterStart) / (s.bedside ? 680 : SHUTTER_MS), 0, 1);
       const eased = 1 - Math.pow(1 - p, 3);
       maskMix = shutterFrom + (shutterTo - shutterFrom) * eased;
       shutterActive = true;
@@ -713,7 +738,8 @@ export function optics(s, click) {
         s.view === 3 ? 11.55 : s.view === 2 ? 11.3 : 12.25,
         ((s.view === 3 ? 11 : s.view === 2 ? 16 : 18) / aspect) * (dual ? 1.54 : 1),
       );
-      if (w < 620 && s.view === 3) worldH = Math.max(12.8, (9.1 / aspect) * (dual ? 1.5 : 1));
+      if (w < 620 && s.view === 3 && !s.bedside) worldH = Math.max(12.8, (9.1 / aspect) * (dual ? 1.5 : 1));
+      if (s.bedside) worldH = Math.max(11.85, (dual ? 12.4 : 6.75) / aspect);
       worldH /= zoom * scale;
     }
     camera.top = worldH / 2;
@@ -723,16 +749,18 @@ export function optics(s, click) {
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
 
-    const frames = figures.map((_, i) => frame(i === 0 ? s.clip : s.clips[clipKey('novel_01', s.action)], s));
+    const frames = figures.map((_, i) =>
+      frame(i === 0 ? s.clip : s.bedside ? s.peer : s.clips[clipKey('novel_01', s.action)], s),
+    );
     const diffData = dual && s.unveil ? twinDiff(frames[0], frames[1], s) : null;
     for (const f of frames) {
-      f.maskMix = dual ? maskMix : 0;
+      f.maskMix = dual || s.bedside ? maskMix : 0;
       if (dual && s.unveil && diffData) {
         f.masked = false;
         f.diffMode = true;
         f.diff = diffData.diff;
       } else {
-        f.masked = dual && !s.unveil;
+        f.masked = (s.bedside || dual) && !s.unveil;
         f.diffMode = false;
         f.diff = null;
       }
@@ -746,16 +774,8 @@ export function optics(s, click) {
         const posY = (0.5 - dualAppCy / h) * worldH;
         item.group.position.set(posX, posY, 0);
       } else {
-        const x = dual
-          ? s.view === 3
-            ? i
-              ? 0.755
-              : 0.245
-            : i
-              ? 0.77
-              : 0.23
-          : 0.5;
-        item.group.position.set((x - 0.5) * worldH * aspect, 0.26, 0);
+        const x = dual ? (s.view === 3 ? (i ? 0.755 : 0.245) : i ? 0.77 : 0.23) : 0.5;
+        item.group.position.set((x - 0.5) * worldH * aspect, s.bedside ? (dual ? -0.62 : -0.12) : 0.26, 0);
       }
       item.update(f, aspect);
       item.group.updateMatrixWorld(true);

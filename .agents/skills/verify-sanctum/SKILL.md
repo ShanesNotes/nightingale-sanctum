@@ -1,12 +1,13 @@
 ---
 name: verify-sanctum
-description: Check the local console against the Rust source census, recording hashes, held-out pilot, WebGL and actual browser controls.
+description: Verify Sanctum replay, veiled wire data, clinical chart and files, Bench instruments, browser layout, WebGL and frame timings.
 ---
 
-Run from the Sanctum directory. The source checkout is read-only. Confirm its revision and clean state with `git -C ~/nightingale --no-optional-locks status -sb` and `git -C ~/nightingale rev-parse HEAD`. Use the local Chromium and the retained Python source files, raw lanes and gp-driver binary. Keep the artifacts and logs here.
+Work in the Sanctum directory. Keep the engine checkout read-only. Use the installed Chromium, Node with TypeScript support, retained archives and gp-driver. Prefix each heavy check with `~/lanes/heavy.sh` when present.
 
-1. Run `python3 -B -m unittest -v test_captures test_structure` and `python3 -I -B belief.py --verify`. The latter replays all 512 paths with the archived kernel, verifies the raw data and two ablation rows, and compares against the derived JSON. It needs the original binary at `~/worktrees/ng-gp19-target/release/gp-driver`. Never patch an archive to satisfy a digest.
-2. Start `python3 server.py` on loopback, or reuse the instrument if already running at port 8765. Restart after a Python change. Check `/api/live` after the first asynchronous read. GPU and GitHub may be unavailable and must be reported separately.
-3. Run `node verify.mjs`. It drives Chromium and saves the 36 settings combinations plus fault, inspector, chart, gym, laptop and phone views. Inspect `evidence/verify.json` for pass, empty errors and warnings, GL status, the source census and image hashes. Review the pixels at native scale. The evidence covers this instrument only.
-4. Run `node measure.mjs` then `node measure.mjs --uncapped` without concurrent screenshot work. The files `evidence/vsync.json` and `evidence/uncapped.json` separate animation callback intervals from synchronous submission cost. Report refresh-limited results, p95 and any stalls. Browser callbacks cannot establish physical panel scanout.
-5. Recheck the engine revision and status. Label all results synthetic. If any precondition is missing, record that surface as unreachable.
+1. Record `git --no-optional-locks -C ~/nightingale status -sb` and `git -C ~/nightingale rev-parse HEAD`. Run `python3 -B -m unittest -v test_captures test_structure test_chart test_wire test_forecast`. Require all tests to pass against the real source census, recordings, workspace entry parsers and text projection.
+2. Run `python3 -I -B belief.py --verify`. Require the original binary at `~/worktrees/ng-gp19-target/release/gp-driver` to reproduce the 512 paths and verify both ablations. Preserve every archive byte, including on a digest failure.
+3. Start `python3 -B server.py` on loopback or reuse port 8765. Restart after Python changes. Use a separate Bench session to check the live log once asynchronous reads finish. Report GPU and GitHub reachability individually. Keep session and reader keys out of evidence.
+4. Run `node verify.mjs` and `node word-count.mjs`. Require a pass with empty errors and warnings, GL status zero, positive draw counts and matching PNG hashes in `evidence/verify.json`. Confirm both 1440 × 900 budgets in `evidence/word-count.json` include the header and canvas labels. Inspect both finishes for Bedside, Chart, departure, debrief, Twin Mask and Bench at native size. Check the 05:20 amendment disappears at 05:05, including in the agent tree.
+5. Run `node measure.mjs` and then `node measure.mjs --uncapped` with no concurrent screenshot work. Inspect `evidence/vsync.json` and `evidence/uncapped.json`. Report fps, synchronous submission p95, callback interval p95 and stalls over 20 ms separately. Browser callbacks cannot establish physical panel scanout.
+6. Recheck the engine revision and status. Save the logs, screenshot hashes and synthetic scope in `evidence/`. Mark any surface missing a precondition as verified-unreachable.

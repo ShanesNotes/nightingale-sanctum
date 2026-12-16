@@ -1,59 +1,44 @@
-# Sanctum verification
+# Sanctum · Bedside and Bench
 
-Engine input `4657e56bb0fd940f35bd6bedc808cf27939385cf` on main. [Checkout](checkout.txt) · [Live sources](live.json) · [Census and replay tests](data.log) · [Pilot verification](belief.log)
+All cases are synthetic. The instrument ran locally against engine input `4657e56bb0fd940f35bd6bedc808cf27939385cf`. The [checkout](checkout.txt) stayed clean on main. The [live check](live.json) reached Git, the local tracker, GitHub, the host and the Ryzen GPU. The original instrument is preserved at [v1-post-gemini-r3](https://github.com/ShanesNotes/nightingale-sanctum/tree/v1-post-gemini-r3).
 
-All patient data are synthetic. The standalone prototype reads a source snapshot and earlier archived runs. No Rust build, checked-in clinical workspace service, external deployment or independent clinical assessment is part of this proof.
+## See one decision
 
-## Browser
+| At the glass | Vigil | Bone |
+| --- | --- | --- |
+| Paused at 05:00 | [Bedside](../screenshots/bedside-vigil.png) | [Bedside](../screenshots/bedside-bone.png) |
+| A note and a vital alongside both traces | [Chart](../screenshots/chart-vigil.png) | [Chart](../screenshots/chart-bone.png) |
+| Measured pressure outside the band at 05:12 | [Departure](../screenshots/departure-vigil.png) | [Departure](../screenshots/departure-bone.png) |
+| State, estimate and original choice at 05:20 | [Debrief](../screenshots/debrief-vigil.png) | [Debrief](../screenshots/debrief-bone.png) |
+| Two similar histories | [Twin Mask](../screenshots/twin-vigil.png) | [Twin Mask](../screenshots/twin-bone.png) |
+| Histories and differences revealed | [Compare](../screenshots/comparison-vigil.png) | [Compare](../screenshots/comparison-bone.png) |
+| Build with 30 pools and 138 holds | [Apparatus](../screenshots/bench-forge-1-vigil.png) | [Apparatus](../screenshots/bench-forge-1-bone.png) |
+| Replay the phase portrait | [Phase](../screenshots/bench-study-2-vigil.png) | [Phase](../screenshots/bench-study-2-bone.png) |
 
-`node verify.mjs` passed in Chromium 159.0.8154.58 at 1440 × 900 using ANGLE (AMD, AMD Radeon Graphics (radeonsi rembrandt ACO), OpenGL ES 3.2). All 36 configurations passed the screen layout and GL error checks. The [full report](verify.json) covers 53 PNGs with matching hashes, zero console errors, zero warnings and zero WebGL errors.
+[Amend at 05:20](../screenshots/amended.png) · [Rewind to 05:05](../screenshots/rewound.png) · [Read the agent file](../screenshots/agent-note.png) · [Try Wait against the Stand ghost](../screenshots/ghost.png) · [B1 refusal](../screenshots/fault.png) · [Agent Gym](../screenshots/agent-gym.png) · [Laptop](../screenshots/laptop.png) · [Phone](../screenshots/mobile.png)
 
-| Workspace | Projection | Vigil RN | Vigil Theoria | Bone RN | Bone Theoria |
-|---|---|---|---|---|---|
-| Bedside | Glass | [View](../screenshots/bed-1-vigil-rn.png) | [View](../screenshots/bed-1-vigil-theoria.png) | [View](../screenshots/bed-1-bone-rn.png) | [View](../screenshots/bed-1-bone-theoria.png) |
-| Bedside | Phase | [View](../screenshots/bed-2-vigil-rn.png) | [View](../screenshots/bed-2-vigil-theoria.png) | [View](../screenshots/bed-2-bone-rn.png) | [View](../screenshots/bed-2-bone-theoria.png) |
-| Bedside | Anatomy | [View](../screenshots/bed-3-vigil-rn.png) | [View](../screenshots/bed-3-vigil-theoria.png) | [View](../screenshots/bed-3-bone-rn.png) | [View](../screenshots/bed-3-bone-theoria.png) |
-| Forge | Glass | [View](../screenshots/forge-1-vigil-rn.png) | [View](../screenshots/forge-1-vigil-theoria.png) | [View](../screenshots/forge-1-bone-rn.png) | [View](../screenshots/forge-1-bone-theoria.png) |
-| Forge | Phase | [View](../screenshots/forge-2-vigil-rn.png) | [View](../screenshots/forge-2-vigil-theoria.png) | [View](../screenshots/forge-2-bone-rn.png) | [View](../screenshots/forge-2-bone-theoria.png) |
-| Forge | Anatomy | [View](../screenshots/forge-3-vigil-rn.png) | [View](../screenshots/forge-3-vigil-theoria.png) | [View](../screenshots/forge-3-bone-rn.png) | [View](../screenshots/forge-3-bone-theoria.png) |
-| Twin Mask | Glass | [View](../screenshots/arena-1-vigil-rn.png) | [View](../screenshots/arena-1-vigil-theoria.png) | [View](../screenshots/arena-1-bone-rn.png) | [View](../screenshots/arena-1-bone-theoria.png) |
-| Twin Mask | Phase | [View](../screenshots/arena-2-vigil-rn.png) | [View](../screenshots/arena-2-vigil-theoria.png) | [View](../screenshots/arena-2-bone-rn.png) | [View](../screenshots/arena-2-bone-theoria.png) |
-| Twin Mask | Anatomy | [View](../screenshots/arena-3-vigil-rn.png) | [View](../screenshots/arena-3-vigil-theoria.png) | [View](../screenshots/arena-3-bone-rn.png) | [View](../screenshots/arena-3-bone-theoria.png) |
+## What passed
 
-Additional surfaces include [baseline](../screenshots/baseline.png), [debrief](../screenshots/debrief.png), [agent gym](../screenshots/agent-gym.png), [salt](../screenshots/salt.png), [chart](../screenshots/chart.png), [memory](../screenshots/memory.png), [paths](../screenshots/paths.png), [water phase](../screenshots/water-phase.png), [fault](../screenshots/fault.png), [systems](../screenshots/systems.png), [network](../screenshots/network.png), [inspector holds](../screenshots/inspector-holds.png), [inspector tickets](../screenshots/inspector-tickets.png), [inspector systems](../screenshots/inspector-systems.png), [inspector live](../screenshots/inspector-live.png), [laptop](../screenshots/laptop.png), [mobile](../screenshots/mobile.png).
+The [verification guide](../.agents/skills/verify-sanctum/SKILL.md) gives the commands. The heavy runner wrapped each test, pilot and browser job.
 
-## Timing
+- [28 Python tests](data.log) passed. The veiled endpoint served eight histories and courses with the State reader disabled. HTTP checks covered late messages, sub-nanosecond boundaries, read-only agent access, invalid amendments, backdated writes and the permanent write freeze after privileged access.
+- The [archived pilot](belief.log) reproduced 512 paths, two ablations, 12 rankings and 36 messages. Its water paths inform the leg estimate. The pressure horizon is an unvalidated projection from response draws and nine training histories. It uses no held-out future measurements. The separate 100 Hz strip supplies no values to this forecast.
+- [Chromium 159.0.8154.58](verify.json) ran through the console on AMD Radeon Graphics via ANGLE. It inspected 66 bedside responses, compared agent text against the glass encounter, exercised 18 Bench settings, and captured 50 images. Console errors, warnings, page errors and WebGL errors were all zero. The check also delayed Unveil while applying a keyboard step and verified the cursor remained fixed.
+- At 1440 × 900 the [original reading](https://github.com/ShanesNotes/nightingale-sanctum/blob/v1-post-gemini-r3/evidence/word-count.json) was 131 words and 41 controls. [Both finishes](word-count.json) now have 32 visible text words, eight canvas labels and 12 controls, header included. The original count did not include canvas labels.
 
-`node measure.mjs` and `node measure.mjs --uncapped` recorded animation callback spacings and synchronous JavaScript submission time over nominal 1.9-second windows after 550 ms of warm-up. The samples include work from the rendering loop. They do not measure physical panel scanout or GPU completion fences. [Refresh-limited data](vsync.json) · [Uncapped data](uncapped.json)
+## Frame timing
 
-| Workspace | Projection | Refresh-limited fps | Submission p95, ms | Uncapped interval p95, ms | Uncapped maximum, ms |
-|---|---|---:|---:|---:|---:|
-| Bedside | Anatomy | 60.00 | 2.4 | 6.4 | 14.5 |
-| Bedside | Glass | 60.00 | 2.4 | 3.5 | 12.2 |
-| Bedside | Phase | 60.00 | 2.5 | 3.4 | 12 |
-| Twin Mask | Anatomy | 60.00 | 3.2 | 4.8 | 11.7 |
-| Twin Mask | Glass | 59.48 | 4.9 | 6.7 | 15.1 |
-| Twin Mask | Phase | 60.01 | 3.7 | 4.1 | 9.8 |
-| Forge | Anatomy | 60.00 | 2.4 | 2.6 | 18.6 |
-| Forge | Glass | 60.01 | 2.4 | 3.7 | 22.9 |
-| Forge | Phase | 60.01 | 2.8 | 3.8 | 15.9 |
+Each run sampled 11 playing configurations at 1440 × 900. Values below give the worst p95 across configurations. Submission measures synchronous work in the draw callback. Callback interval includes the browser's scheduling and refresh cadence.
 
-Of 1,028 refresh-limited callbacks, 1 was spaced more than 20 ms apart (33.4 ms, in Twin Mask Glass). The 60 Hz refresh period is 16.67 ms. Uncapped, the slowest configuration's p95 interval was 6.7 ms. Across 12,015 intervals, 6 reached or exceeded 16.6 ms. The longest was 22.9 ms.
+| Chromium mode | Samples | Lowest callback rate | Submission p95 | Interval p95 | Intervals over 20 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Refresh limited](vsync.json) | 1,255 | 60.00 fps | 8.7 ms | 16.8 ms | 0 |
+| [Uncapped](uncapped.json) | 22,901 | 449.24/s | 2.7 ms | 6.8 ms | 14 |
 
-The machine was running other jobs during these runs, at a load average of 12 to 16. Two uncapped runs taken under that load failed the script's 16.6 ms p95 limit (slowest p95 interval 33.8 ms and 38.1 ms) and a third passed; the table holds the third. The uncapped figures therefore show what the page can do, not a floor it holds under load. The refresh-limited run passed on its first attempt.
+The refresh-limited Bedside submission p95 was 7.3 ms. All 11 views met the 16.6 ms submission target. The longest uncapped interval was 40.2 ms in Chart. These headless measurements establish browser timing only. Physical panel scanout and clinical performance were outside the test.
 
-The [detector log](design.json) is from the first build's stylesheet and was not rerun after the refinement below. Inspect small typography at the intended display size.
+## Reproduction boundary
 
-## Refinement
+The operator chooses the replay clock. Sessions live in memory and the operator can request Bench or Unveil explicitly. An agent reader cannot promote itself, write to the chart or fetch privileged data with its read key. Replaying a different course leaves the original record frozen and the alternate decision unscored. No remote identity service, live solver session or clinical validation is implied.
 
-The screenshots and figures above are of the build after three refinement rounds and a leader adjustment; [REPORT-gemini.md](../REPORT-gemini.md) lists the changes and [DESIGN.md](../DESIGN.md) holds the hue table. The first build is kept whole at `~/lanes/nightingale-sanctum-astra-v1`. The rounds changed the page's markup, stylesheet and browser modules, and the port line of `verify.mjs` and `measure.mjs`. No Python source, test or data file changed, and the 13 census and replay tests passed again on this build; the [test log](data.log) and [pilot log](belief.log) are the first build's.
-
-What a viewer sees differently: the chamber has no background grid; label leaders are thin lines at 42% opacity that brighten on hover or focus; the Twin Mask side cards show only heart rate and pressure, and the difference panel carries the rest; the first-flight cue is a single lamp; the limits are one line; eight 16 px fasteners hold the corners.
-
-## Evidence limits
-
-The independent 100 Hz strip and chart are synchronized by elapsed time only. The chart replays arrival at availability and supports local session notes. The two histories coincide only at display resolution. The experimental schedule dial never changes the solver. Policy evaluation covers the twelve archived pilot cases. The gym round trip used the archived model's own predictions as an identity test.
-
-## Design recommendation
-
-Start in [Anatomy](../screenshots/bed-3-vigil-rn.png). A learner can see the venous change in the legs while reading the heart and the sympathetic signal on the same screen. Switch to [Apparatus](../screenshots/bed-1-bone-theoria.png) to inspect where water went, or open the [B1 stop](../screenshots/fault.png) to read its final four edges. [Phase space](../screenshots/arena-2-vigil-rn.png) earns its place in a debrief where the two models' paths can sit side by side without covering the patient.
+Run `sha256sum -c evidence/SHA256SUMS` from the repository root to check the saved build and evidence before repeating the run. Fresh renders and live readings produce new hashes.

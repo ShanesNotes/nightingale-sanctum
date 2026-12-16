@@ -256,7 +256,7 @@ function telemetry(id, live) {
   }
 }
 
-export function inspect(container, { structure, tickets, live }, start = 'systems', selected = 'CV') {
+export function inspect(container, { structure, tickets, live }, request, start = 'systems', selected = 'CV') {
   const { systems, sites, stores, arrows, holds, kept, networks, substrates, sources } = structure;
   const seals = [...holds, ...kept].sort((a, b) => a.id - b.id);
   const pages = {
@@ -517,9 +517,7 @@ export function inspect(container, { structure, tickets, live }, start = 'system
     let delay = 4000;
     if (!attached() || tab !== 'live') return;
     try {
-      const response = await fetch('/api/live');
-      if (!response.ok) throw new Error('Unavailable');
-      const latest = await response.json();
+      const latest = await request('live');
       if (requested !== epoch) return;
       if (Object.values(latest).some((v) => v.pending)) delay = 650;
       live ||= {};
