@@ -7,6 +7,189 @@ import { $, at, fixed, clamp, clipKey } from './instruments.js';
 // Hue table (DESIGN.md): 0 recorded teal, 1 attention/diff/held amber, 2 fault vermilion, 3 approx. model ice-cyan
 const colors = ['#79e1c9', '#efb956', '#ff7856', '#b8d8eb'];
 const V = new T.Vector3();
+const E = new T.Euler();
+const Q = new T.Quaternion();
+const M = new T.Matrix4();
+const ID_MAT = new T.Matrix4();
+
+const HULL_DIRS = (() => {
+  const dirs = [];
+  const n = 64;
+  const phi = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (i / (n - 1)) * 2;
+    const r = Math.sqrt(Math.max(0, 1 - y * y));
+    const theta = phi * i;
+    dirs.push([Math.cos(theta) * r, y, Math.sin(theta) * r]);
+  }
+  dirs.push([1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]);
+  const dx = new Float64Array(dirs.length);
+  const dy = new Float64Array(dirs.length);
+  const dz = new Float64Array(dirs.length);
+  for (let i = 0; i < dirs.length; i++) {
+    dx[i] = dirs[i][0];
+    dy[i] = dirs[i][1];
+    dz[i] = dirs[i][2];
+  }
+  return { n: dirs.length, dx, dy, dz };
+})();
+
+// Cache a compact convex-hull sample of each model's true visible geometry so rotated framing stays O(1) without phantom Box3 corners.
+function computeVisualBounds(group) {
+  const { n, dx, dy, dz } = HULL_DIRS;
+  const bestDot = new Float64Array(n).fill(-Infinity);
+  const bx = new Float64Array(n);
+  const by = new Float64Array(n);
+  const bz = new Float64Array(n);
+  const consider = (px, py, pz) => {
+    for (let k = 0; k < n; k++) {
+      const dot = px * dx[k] + py * dy[k] + pz * dz[k];
+      if (dot > bestDot[k]) {
+        bestDot[k] = dot;
+        bx[k] = px;
+        by[k] = py;
+        bz[k] = pz;
+      }
+    }
+  };
+  for (const child of group.children) {
+    if (!child.visible) continue;
+    const pos = child.geometry?.attributes?.position;
+    if (!pos) continue;
+    child.updateMatrix();
+    const hasChildMat = !child.matrix.equals(ID_MAT);
+    if (child.isInstancedMesh) {
+      if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
+      const gb = child.geometry.boundingBox;
+      const gCorners = [
+        [gb.min.x, gb.min.y, gb.min.z],
+        [gb.max.x, gb.min.y, gb.min.z],
+        [gb.min.x, gb.max.y, gb.min.z],
+        [gb.max.x, gb.max.y, gb.min.z],
+        [gb.min.x, gb.min.y, gb.max.z],
+        [gb.max.x, gb.min.y, gb.max.z],
+        [gb.min.x, gb.max.y, gb.max.z],
+        [gb.max.x, gb.max.y, gb.max.z],
+      ];
+      for (let inst = 0; inst < child.count; inst++) {
+        child.getMatrixAt(inst, M);
+        if (hasChildMat) M.premultiply(child.matrix);
+        for (let c = 0; c < 8; c++) {
+          const corner = gCorners[c];
+          V.set(corner[0], corner[1], corner[2]).applyMatrix4(M);
+          consider(V.x, V.y, V.z);
+        }
+      }
+    } else {
+      const arr = pos.array;
+      const stride = pos.itemSize;
+      for (let i = 0; i < arr.length; i += stride) {
+        if (hasChildMat) {
+          V.set(arr[i], arr[i + 1], arr[i + 2]).applyMatrix4(child.matrix);
+          consider(V.x, V.y, V.z);
+        } else {
+          consider(arr[i], arr[i + 1], arr[i + 2]);
+        }
+      }
+    }
+  }
+  const unique = [];
+  for (let k = 0; k < n; k++) {
+    if (bestDot[k] === -Infinity) continue;
+    const px = bx[k],
+      py = by[k],
+      pz = bz[k];
+    let dup = false;
+    for (let u = 0; u < unique.length; u++) {
+      const p = unique[u];
+      const ddx = p.x - px,
+        ddy = p.y - py,
+        ddz = p.z - pz;
+      if (ddx * ddx + ddy * ddy + ddz * ddz < 1e-4) {
+        dup = true;
+        break;
+      }
+    }
+    if (!dup) unique.push(new T.Vector3(px, py, pz));
+  }
+  if (!unique.length) {
+    for (const x of [-1, 1])
+      for (const y of [-1, 1])
+        for (const z of [-1, 1]) unique.push(new T.Vector3(x, y, z));
+  }
+  return unique;
+}
+
+function rotatedExtents(points, tilt, angle) {
+  Q.setFromEuler(E.set(tilt, angle, 0, 'XYZ'));
+  let rxMin = Infinity,
+    rxMax = -Infinity,
+    ryMin = Infinity,
+    ryMax = -Infinity;
+  for (let i = 0; i < points.length; i++) {
+    V.copy(points[i]).applyQuaternion(Q);
+    if (V.x < rxMin) rxMin = V.x;
+    if (V.x > rxMax) rxMax = V.x;
+    if (V.y < ryMin) ryMin = V.y;
+    if (V.y > ryMax) ryMax = V.y;
+  }
+  return {
+    rxMin,
+    rxMax,
+    ryMin,
+    ryMax,
+    rcx: (rxMin + rxMax) / 2,
+    rcy: (ryMin + ryMax) / 2,
+    rw: Math.max(1e-3, rxMax - rxMin),
+    rh: Math.max(1e-3, ryMax - ryMin),
+  };
+}
+
+function makeCorridor(left, right, top, bottom) {
+  const l = Math.min(left, right - 1);
+  const r = Math.max(right, l + 1);
+  const t = Math.min(top, bottom - 1);
+  const b = Math.max(bottom, t + 1);
+  return {
+    left: l,
+    right: r,
+    top: t,
+    bottom: b,
+    cx: (l + r) / 2,
+    cy: (t + b) / 2,
+    width: r - l,
+    height: b - t,
+  };
+}
+
+function corridorsClose(a, b) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (
+      Math.abs(a[i].left - b[i].left) > 0.5 ||
+      Math.abs(a[i].right - b[i].right) > 0.5 ||
+      Math.abs(a[i].top - b[i].top) > 0.5 ||
+      Math.abs(a[i].bottom - b[i].bottom) > 0.5
+    )
+      return false;
+  }
+  return true;
+}
+
+function relRect(el, base, w, h) {
+  if (!el || el.hidden) return null;
+  const r = el.getBoundingClientRect();
+  if (r.width <= 0 || r.height <= 0) return null;
+  const rel = {
+    left: r.left - base.left,
+    right: r.right - base.left,
+    top: r.top - base.top,
+    bottom: r.bottom - base.top,
+    width: r.width,
+    height: r.height,
+  };
+  return rel.right > 0 && rel.left < w && rel.bottom > 0 && rel.top < h ? rel : null;
+}
 const cap = (v) => (Number.isFinite(v) ? clamp(v) : null);
 const q1 = (v) => (Number.isFinite(v) ? Math.round(v) : NaN);
 const q2 = (v) => (Number.isFinite(v) ? Math.round(v / 2) * 2 : NaN);
@@ -375,6 +558,24 @@ export function optics(s, click) {
   let hoveredLeader = null,
     focusedLeader = null,
     activeLeader = null;
+  let lastCorridors = [],
+    chrome = null,
+    chromeDirty = true,
+    pendingChromeRecheck = true,
+    lastChromeSig = -1,
+    inDraw = false;
+
+  function attachFraming() {
+    if (window.sanctum && window.sanctum.framing !== framing) {
+      window.sanctum.framing = framing;
+    }
+  }
+
+  document.fonts?.ready?.then(() => {
+    chromeDirty = true;
+    pendingChromeRecheck = true;
+    changed = true;
+  });
 
   function setActiveLeader(id) {
     const next = id || null;
@@ -396,6 +597,8 @@ export function optics(s, click) {
       justUnveiled = false;
       lastMode = s.mode;
       lastUnveil = s.unveil;
+      chromeDirty = true;
+      pendingChromeRecheck = true;
       changed = true;
       return;
     }
@@ -414,6 +617,8 @@ export function optics(s, click) {
         justUnveiled = !lastUnveil && s.unveil;
       }
       lastUnveil = s.unveil;
+      chromeDirty = true;
+      pendingChromeRecheck = true;
       changed = true;
     }
   }
@@ -422,8 +627,10 @@ export function optics(s, click) {
     if (w === div.clientWidth && h === div.clientHeight) return;
     w = div.clientWidth;
     h = div.clientHeight;
-    aspect = w / h;
+    aspect = h > 0 ? w / h : 1;
     renderer.setSize(w, h, false);
+    chromeDirty = true;
+    pendingChromeRecheck = true;
     changed = true;
   }
   const defaults = () => {
@@ -453,6 +660,12 @@ export function optics(s, click) {
           s.belief.cases[subject],
           s.action,
         );
+      if (s.view === 3 && !s.graph) {
+        const peerKey = '3-' + (i ? 0 : 1);
+        obj.bounds = models.get(peerKey)?.bounds || computeVisualBounds(obj.group);
+      } else {
+        obj.bounds = computeVisualBounds(obj.group);
+      }
       models.set(k, obj);
     }
     return models.get(k);
@@ -460,6 +673,8 @@ export function optics(s, click) {
   function sync() {
     resize();
     syncShutter();
+    attachFraming();
+    queueMicrotask(attachFraming);
     const dual = s.mode === 'twin';
     const key = s.view + '-' + s.mode + '-' + s.phase + '-' + s.graph + '-' + s.action;
     if (key !== pose) {
@@ -468,17 +683,8 @@ export function optics(s, click) {
       for (let item of figures) scene.add(item.group);
       defaults();
       pose = key;
-      target = s.bedside
-        ? 1
-        : s.mode === 'forge'
-          ? 0.89
-          : dual
-            ? s.view === 3
-              ? 0.94
-              : s.view === 1 && !s.graph
-                ? 1
-                : 0.86
-            : 1;
+      target = 1;
+      scale = 1;
       hoveredLeader = null;
       focusedLeader = null;
       setActiveLeader(null);
@@ -487,7 +693,280 @@ export function optics(s, click) {
     prev = '';
     prior = null;
     prevPath = '';
+    chromeDirty = true;
+    pendingChromeRecheck = true;
     changed = true;
+  }
+  function measureChrome() {
+    const base = div.getBoundingClientRect();
+    const hud = $('hud');
+    const labelsEl = $('labels');
+    let leftLabelRight = 0,
+      rightLabelLeft = w,
+      hasLeftLabel = false,
+      hasRightLabel = false;
+    if (labelsEl && labelsEl.children.length) {
+      for (const child of labelsEl.children) {
+        const lr = relRect(child, base, w, h);
+        if (!lr) continue;
+        if (lr.left + lr.width / 2 < w / 2) {
+          hasLeftLabel = true;
+          if (lr.right > leftLabelRight) leftLabelRight = lr.right;
+        } else {
+          hasRightLabel = true;
+          if (lr.left < rightLabelLeft) rightLabelLeft = lr.left;
+        }
+      }
+    }
+    return {
+      upper: relRect($('upper'), base, w, h),
+      selector: relRect(document.querySelector('.selector'), base, w, h),
+      viewOpts: relRect($('viewOptions'), base, w, h),
+      stageRight: relRect($('stageRight'), base, w, h),
+      shutter: relRect(hud?.querySelector('.twin-shutter'), base, w, h),
+      stamp: relRect(hud?.querySelector('.twin-stamp'), base, w, h),
+      twinA: relRect(hud?.querySelector('.twin-a'), base, w, h),
+      twinB: relRect(hud?.querySelector('.twin-b'), base, w, h),
+      vitals: relRect(hud?.querySelector('.vitals'), base, w, h),
+      leftLabelRight,
+      rightLabelLeft,
+      hasLeftLabel,
+      hasRightLabel,
+    };
+  }
+  function chromeSignature() {
+    const hud = $('hud');
+    const labelsEl = $('labels');
+    return (
+      (hud?.querySelector('.twin-shutter') ? 1 : 0) |
+      (hud?.querySelector('.twin-a') ? 2 : 0) |
+      (hud?.querySelector('.twin-stamp') ? 4 : 0) |
+      (hud?.querySelector('.vitals') ? 8 : 0) |
+      (labelsEl?.children.length ? 16 : 0)
+    );
+  }
+  function computeCorridors(dual, ch, extents) {
+    if (s.bedside && !dual) {
+      const padX = Math.round(w * 0.06);
+      const padY = Math.round(h * 0.055);
+      return [makeCorridor(padX, w - padX, padY, h - padY)];
+    }
+    const edgePad = Math.max(18, Math.round(w * 0.02));
+    if (dual) {
+      let bottomY = s.bedside ? Math.round(h * 0.94) : w <= 720 ? h - 14 : h - 56;
+      const bottomShutter = Boolean(s.unveil && ch.shutter && ch.shutter.width > w * 0.6);
+      if (bottomShutter) {
+        bottomY = Math.min(bottomY, Math.floor(ch.shutter.top) - 8);
+      }
+      if (!s.bedside) {
+        if (ch.selector) bottomY = Math.min(bottomY, Math.floor(ch.selector.top) - 12);
+        if (ch.viewOpts && ch.viewOpts.top > h - 60) {
+          bottomY = Math.min(bottomY, Math.floor(ch.viewOpts.top) - 8);
+        }
+        if (ch.stageRight && ch.stageRight.top > h - 60) {
+          bottomY = Math.min(bottomY, Math.floor(ch.stageRight.top) - 8);
+        }
+      }
+
+      let left0, right0;
+      if (s.unveil && w > 720 && !bottomShutter) {
+        const shutterHalfW = ch.shutter
+          ? Math.max(w / 2 - ch.shutter.left, ch.shutter.right - w / 2, ch.shutter.width / 2)
+          : Math.min(310, w * 0.34) / 2;
+        const centerClear = Math.ceil(shutterHalfW) + 16;
+        left0 = edgePad;
+        right0 = Math.floor(w / 2 - centerClear);
+      } else if (!s.unveil && w > 720) {
+        const centerPad = Math.max(18, Math.round(w * 0.025));
+        right0 = Math.floor(w / 2 - centerPad);
+        left0 = Math.max(edgePad, Math.round(w * (s.bedside ? 0.11 : 0.075)));
+      } else {
+        left0 = Math.max(10, Math.round(w * 0.03));
+        right0 = Math.floor(w / 2 - 10);
+      }
+
+      let topY;
+      if (s.bedside) {
+        topY = Math.round(h * (s.unveil ? 0.075 : 0.06));
+        if (!s.unveil && w > 720) {
+          const stampBottom = ch.stamp ? Math.ceil(ch.stamp.bottom) : Math.round(h * 0.05) + 28;
+          topY = Math.max(topY, stampBottom + 12);
+        }
+      } else {
+        const upperBottom = ch.upper ? Math.ceil(ch.upper.bottom) : 40;
+        topY = Math.max(44, upperBottom + 12);
+        if (!s.unveil && ch.stamp) {
+          topY = Math.max(topY, Math.ceil(ch.stamp.bottom) + 10);
+        }
+      }
+
+      const twinBottom =
+        ch.twinA || ch.twinB
+          ? Math.ceil(Math.max(ch.twinA?.bottom || 0, ch.twinB?.bottom || 0))
+          : s.bedside
+            ? Math.round(h * 0.05) + 78
+            : h < 440
+              ? 124
+              : 132;
+      const twinRight = ch.twinA
+        ? Math.ceil(ch.twinA.right)
+        : Math.round(w * 0.022) + (s.bedside ? 108 : 132);
+
+      if (s.view !== 3 || s.graph) {
+        if (left0 < twinRight + 8) {
+          topY = Math.max(topY, twinBottom + 12);
+        }
+      } else {
+        const availW = Math.max(1, right0 - left0);
+        const availH = Math.max(1, bottomY - topY);
+        const cx0 = (left0 + right0) / 2;
+        const e0 = extents[0];
+        const fit = e0 ? Math.min(availW / e0.rw, availH / e0.rh) : 0;
+        const estW = e0 ? e0.rw * fit : 0;
+        const estH = e0 ? e0.rh * fit : 0;
+        const headLeft = cx0 - 0.14 * estW;
+        const shoulderLeft = cx0 - 0.28 * estW;
+        const shoulderTop = topY + 0.165 * estH;
+        if (headLeft < twinRight + 14) {
+          topY = Math.max(topY, twinBottom + 10);
+        } else if (shoulderLeft < twinRight + 8 && shoulderTop < twinBottom + 10) {
+          topY = Math.max(topY, Math.ceil(twinBottom + 10 - 0.165 * estH));
+        }
+      }
+
+      if (bottomY - topY < 80) {
+        topY = Math.max(s.bedside ? 16 : 44, bottomY - 80);
+      }
+      const left1 = w - right0;
+      const right1 = w - left0;
+      return [makeCorridor(left0, right0, topY, bottomY), makeCorridor(left1, right1, topY, bottomY)];
+    }
+
+    const mobile = w < 620;
+    const upperBottom = ch.upper ? Math.ceil(ch.upper.bottom) : 40;
+    const topY = Math.max(44, upperBottom + 12);
+    let bottomY = w <= 720 ? h - 14 : h - 56;
+    if (ch.selector) {
+      bottomY = Math.min(bottomY, Math.floor(ch.selector.top) - 12);
+    }
+
+    const vitalsRight = ch.vitals
+      ? Math.ceil(ch.vitals.right)
+      : !s.graph
+        ? Math.round(w * 0.022) + (mobile ? 112 : 136)
+        : 0;
+    const hasLeftCols = Boolean(s.graph) || s.view === 1 || s.view === 3;
+    const fallbackLeftLabel = hasLeftCols
+      ? Math.max(12, Math.round(w * 0.025)) +
+        (s.graph === 'systems' && w > 740 ? 196 : Math.min(142, Math.round(w * 0.165)))
+      : 0;
+    const leftChromeRight = Math.max(
+      vitalsRight,
+      fallbackLeftLabel,
+      ch.hasLeftLabel ? Math.ceil(ch.leftLabelRight) : 0,
+    );
+    let leftX = Math.max(edgePad, leftChromeRight + 12);
+
+    const rightFx = s.graph === 'systems' ? 0.76 : s.view === 1 && !s.graph ? 0.79 : 0.78;
+    const fallbackRightLabel = Math.min(Math.round(w * rightFx), w - (mobile ? 116 : 168));
+    const rightChromeLeft = ch.hasRightLabel
+      ? Math.min(Math.floor(ch.rightLabelLeft), fallbackRightLabel)
+      : fallbackRightLabel;
+    let rightX = Math.min(w - edgePad, rightChromeLeft - 22);
+
+    if (rightX - leftX < Math.min(180, w * 0.42)) {
+      leftX = edgePad;
+      rightX = w - edgePad;
+    }
+    return [makeCorridor(leftX, rightX, topY, bottomY)];
+  }
+  function applyFraming(corridors, extents, frames) {
+    let fitPpu = Infinity;
+    for (let i = 0; i < figures.length; i++) {
+      const c = corridors[i],
+        e = extents[i];
+      fitPpu = Math.min(fitPpu, c.width / e.rw, c.height / e.rh);
+    }
+    if (!Number.isFinite(fitPpu) || fitPpu <= 0) fitPpu = 1;
+    const worldH = h / fitPpu / (zoom * scale);
+    camera.top = worldH / 2;
+    camera.bottom = -worldH / 2;
+    camera.left = (-worldH * aspect) / 2;
+    camera.right = -camera.left;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+
+    figures.forEach((item, i) => {
+      const c = corridors[i],
+        e = extents[i];
+      item.group.rotation.set(tilt, angle, 0, 'XYZ');
+      const posX = (c.cx / w - 0.5) * worldH * aspect - e.rcx;
+      const posY = (0.5 - c.cy / h) * worldH - e.rcy;
+      item.group.position.set(posX, posY, 0);
+      item.update(frames[i], aspect);
+      item.group.updateMatrixWorld(true);
+    });
+    lastCorridors = corridors;
+  }
+  function projectBox(item) {
+    let left = Infinity,
+      right = -Infinity,
+      top = Infinity,
+      bottom = -Infinity;
+    const pts = item.bounds || [];
+    for (let i = 0; i < pts.length; i++) {
+      V.copy(pts[i]).applyMatrix4(item.group.matrixWorld).project(camera);
+      const sx = ((V.x + 1) * w) / 2;
+      const sy = ((1 - V.y) * h) / 2;
+      if (sx < left) left = sx;
+      if (sx > right) right = sx;
+      if (sy < top) top = sy;
+      if (sy > bottom) bottom = sy;
+    }
+    if (!Number.isFinite(left)) {
+      return { left: 0, right: 0, top: 0, bottom: 0, cx: 0, cy: 0, width: 0, height: 0 };
+    }
+    return {
+      left,
+      right,
+      top,
+      bottom,
+      cx: (left + right) / 2,
+      cy: (top + bottom) / 2,
+      width: right - left,
+      height: bottom - top,
+    };
+  }
+  function framing() {
+    if (
+      !inDraw &&
+      figures.length &&
+      (div.clientWidth !== w ||
+        div.clientHeight !== h ||
+        lastCorridors.length !== figures.length ||
+        changed)
+    ) {
+      draw(0, true);
+    }
+    const r = div.getBoundingClientRect();
+    const opticsRect = {
+      left: r.left,
+      top: r.top,
+      right: r.right,
+      bottom: r.bottom,
+      width: r.width,
+      height: r.height,
+    };
+    if (!w || !h || !figures.length) {
+      return { width: w || 0, height: h || 0, opticsRect, corridors: [], projectedBoxes: [] };
+    }
+    return {
+      width: w,
+      height: h,
+      opticsRect,
+      corridors: lastCorridors.map((c) => ({ ...c })),
+      projectedBoxes: figures.map((item) => projectBox(item)),
+    };
   }
   function project(obj, point) {
     V.set(...point)
@@ -684,6 +1163,8 @@ export function optics(s, click) {
   }
   function draw(dt, force = false) {
     resize();
+    attachFraming();
+    if (!w || !h || !figures.length) return false;
     const now = performance.now();
     syncShutter(now);
     let shutterActive = false;
@@ -700,90 +1181,57 @@ export function optics(s, click) {
     }
     const dirty = changed || shutterActive || Math.abs(target - scale) > 0.0002;
     if (!dirty && !force) return false;
-    scale += (target - scale) * Math.min(1, dt * 0.012);
-    if (Math.abs(scale - target) < 0.0002) scale = target;
-    const dual = figures.length === 2;
-    const dualApp = dual && s.view === 1 && !s.graph;
-    let worldH;
-    let dualAppCx = 0;
-    let dualAppCy = 0;
-    if (dualApp) {
-      const appHalfW = 5.0;
-      const appHalfH = 5.05;
-      if (w >= 720) {
-        const edgePad = Math.max(18, Math.round(w * 0.02));
-        const shutterHalfW = Math.min(310, w * 0.34) / 2;
-        const midPad = 14;
-        const leftMin = edgePad;
-        const leftMax = w / 2 - shutterHalfW - midPad;
-        const availW = Math.max(120, leftMax - leftMin);
-        dualAppCx = (leftMin + leftMax) / 2;
-        const topY = h < 440 ? 136 : 148;
-        const bottomY = h - 52;
-        const availH = Math.max(120, bottomY - topY);
-        dualAppCy = (topY + bottomY) / 2;
-        const fitPpu = Math.min(availW / (2 * appHalfW), availH / (2 * appHalfH));
-        worldH = h / fitPpu / (zoom * scale);
-      } else {
-        const topY = 120;
-        const bottomY = h - 52;
-        const availH = Math.max(120, bottomY - topY);
-        dualAppCx = w * 0.26;
-        dualAppCy = (topY + bottomY) / 2;
-        const fitPpu = Math.min((w * 0.44) / (2 * appHalfW), availH / (2 * appHalfH));
-        worldH = h / fitPpu / (zoom * scale);
+    inDraw = true;
+    try {
+      scale += (target - scale) * Math.min(1, dt * 0.012);
+      if (Math.abs(scale - target) < 0.0002) scale = target;
+      const dual = figures.length === 2;
+      const extents = figures.map((item) => rotatedExtents(item.bounds, tilt, angle));
+      if (chromeDirty || !chrome) {
+        chrome = measureChrome();
+        chromeDirty = false;
       }
-    } else {
-      worldH = Math.max(
-        s.view === 3 ? 11.55 : s.view === 2 ? 11.3 : 12.25,
-        ((s.view === 3 ? 11 : s.view === 2 ? 16 : 18) / aspect) * (dual ? 1.54 : 1),
-      );
-      if (w < 620 && s.view === 3 && !s.bedside) worldH = Math.max(12.8, (9.1 / aspect) * (dual ? 1.5 : 1));
-      if (s.bedside) worldH = Math.max(11.85, (dual ? 12.4 : 6.75) / aspect);
-      worldH /= zoom * scale;
-    }
-    camera.top = worldH / 2;
-    camera.bottom = -worldH / 2;
-    camera.left = (-worldH * aspect) / 2;
-    camera.right = -camera.left;
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
+      let corridors = computeCorridors(dual, chrome, extents);
 
-    const frames = figures.map((_, i) =>
-      frame(i === 0 ? s.clip : s.bedside ? s.peer : s.clips[clipKey('novel_01', s.action)], s),
-    );
-    const diffData = dual && s.unveil ? twinDiff(frames[0], frames[1], s) : null;
-    for (const f of frames) {
-      f.maskMix = dual || s.bedside ? maskMix : 0;
-      if (dual && s.unveil && diffData) {
-        f.masked = false;
-        f.diffMode = true;
-        f.diff = diffData.diff;
-      } else {
-        f.masked = (s.bedside || dual) && !s.unveil;
-        f.diffMode = false;
-        f.diff = null;
+      const frames = figures.map((_, i) =>
+        frame(i === 0 ? s.clip : s.bedside ? s.peer : s.clips[clipKey('novel_01', s.action)], s),
+      );
+      const diffData = dual && s.unveil ? twinDiff(frames[0], frames[1], s) : null;
+      for (const f of frames) {
+        f.maskMix = dual || s.bedside ? maskMix : 0;
+        if (dual && s.unveil && diffData) {
+          f.masked = false;
+          f.diffMode = true;
+          f.diff = diffData.diff;
+        } else {
+          f.masked = (s.bedside || dual) && !s.unveil;
+          f.diffMode = false;
+          f.diff = null;
+        }
       }
+
+      applyFraming(corridors, extents, frames);
+      renderer.render(scene, camera);
+      overlay(frames, dirty, diffData);
+
+      const sig = chromeSignature();
+      if (pendingChromeRecheck || sig !== lastChromeSig) {
+        pendingChromeRecheck = false;
+        lastChromeSig = sig;
+        const nextChrome = measureChrome();
+        const nextCorridors = computeCorridors(dual, nextChrome, extents);
+        chrome = nextChrome;
+        if (!corridorsClose(corridors, nextCorridors)) {
+          applyFraming(nextCorridors, extents, frames);
+          renderer.render(scene, camera);
+          overlay(frames, true, diffData);
+        }
+      }
+      changed = false;
+      return true;
+    } finally {
+      inDraw = false;
     }
-    figures.forEach((item, i) => {
-      const f = frames[i];
-      item.group.rotation.set(tilt, angle, 0, 'XYZ');
-      if (dualApp) {
-        const screenX = i === 0 ? dualAppCx : w - dualAppCx;
-        const posX = (screenX / w - 0.5) * worldH * aspect;
-        const posY = (0.5 - dualAppCy / h) * worldH;
-        item.group.position.set(posX, posY, 0);
-      } else {
-        const x = dual ? (s.view === 3 ? (i ? 0.755 : 0.245) : i ? 0.77 : 0.23) : 0.5;
-        item.group.position.set((x - 0.5) * worldH * aspect, s.bedside ? (dual ? -0.62 : -0.12) : 0.26, 0);
-      }
-      item.update(f, aspect);
-      item.group.updateMatrixWorld(true);
-    });
-    renderer.render(scene, camera);
-    overlay(frames, dirty, diffData);
-    changed = false;
-    return true;
   }
   div.addEventListener('pointerdown', (e) => {
     drag = [e.clientX, e.clientY];
@@ -869,5 +1317,5 @@ export function optics(s, click) {
     const b = e.target.closest('button');
     if (b) click(b.dataset.focus, b.dataset.code);
   };
-  return { sync, draw, reset, renderer };
+  return { sync, draw, reset, renderer, framing };
 }

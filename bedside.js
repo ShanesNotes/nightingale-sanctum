@@ -24,16 +24,24 @@ const s = {
   unveil: false,
   spectator: false,
   decision: null,
+  otherDeparture: false,
+  ghost: null,
+  otherGhost: null,
 };
 let opticsView,
   drawer,
+  refBox,
+  refTitle,
+  refNote,
   dirty = true,
   metrics = [],
   previous = 0,
   lastChange = 0,
   ticket = 0,
+  filesTicket = 0,
   loading = false,
   leaving = false,
+  resetting = false,
   revealing = false,
   nextPoll = 0,
   target = 300,
@@ -87,11 +95,18 @@ function play(on) {
   dirty = true;
 }
 function setDecision() {
-  if (s.decision || !s.data.belief || s.unveil) return;
+  if (s.decision || !s.data.belief || s.unveil || s.spectator) return;
   const ranks = s.data.belief.rank,
     gain = ranks.find((r) => action(r) === s.action).eig;
   s.decision = { at: s.t, name: s.action, gain, gap: Math.max(...ranks.map((r) => r.eig)) - gain };
   s.applied = true;
+}
+function setGhosts() {
+  const obs = s.clip?.observations;
+  s.ghost = obs ? { t: obs.t, map: obs.map, until: s.t, name: s.action } : null;
+  s.otherGhost = s.peer?.observations
+    ? { t: s.peer.observations.t, map: s.peer.observations.map, until: s.t, name: s.action }
+    : null;
 }
 function choice(open) {
   $('choices').hidden = !open;
@@ -123,7 +138,7 @@ function commands() {
     $('gain').title = 'Expected information gain relative to waiting';
     $('gain').textContent = 'Gain ' + fixed(ranks.find((r) => action(r) === s.action).eig, 3);
   }
-  $('perform').textContent = s.unveil ? 'Try' : 'Apply';
+  $('perform').textContent = s.unveil || s.spectator ? 'Try' : 'Apply';
   $('reveal').querySelector('span').textContent = s.unveil ? 'Debrief' : 'Unveil';
   $('reveal').setAttribute('aria-label', s.unveil ? 'Debrief' : 'Unveil');
   $('cursor').value = s.t;
@@ -182,7 +197,8 @@ async function read(t, thin = false, swap = false) {
       return clamp(rest / Math.max(1, ...r.q95));
     });
     s.departure = outside(facts.observations, facts.belief?.forecast);
-    if (s.t >= 305 && !s.decision && !s.unveil) setDecision();
+    s.otherDeparture = peer ? outside(peer.observations, peer.belief?.forecast) : false;
+    if (s.t >= 305 && !s.decision && !s.unveil && !s.spectator) setDecision();
     if (opticsView && swap) opticsView.sync();
     if (facts.ended) s.playing = false;
     if (!s.playing) play(false);
@@ -207,15 +223,20 @@ async function unveil() {
   revealing = $('shell').inert = true;
   $('reveal').disabled = true;
   $('play').disabled = true;
+  let flipped = false;
   try {
     await request('session/unveil', 'POST');
+    flipped = true;
     if (!(await read(s.t, false, true))) throw Error('Unveil interrupted');
-    const obs = s.clip.observations;
-    s.ghost = { t: obs.t, map: obs.map, until: s.t, name: s.action };
+    setGhosts();
     drawer.open('review');
     commands();
   } catch (error) {
-    await request('session/veil', 'POST');
+    if (flipped) {
+      s.spectator = true;
+      drawer?.sync();
+      commands();
+    }
     throw error;
   } finally {
     revealing = $('shell').inert = false;
@@ -223,12 +244,73 @@ async function unveil() {
     $('reveal').disabled = false;
   }
 }
+async function resetEncounter() {
+  if (leaving || revealing || drawer?.sending()) return;
+  play(false);
+  leaving = resetting = true;
+  try {
+    const fresh = await request('session/reset', 'POST');
+    sessionStorage.encounter = session = fresh.id;
+    sessionStorage.reader = fresh.reader;
+    sessionStorage.removeItem('resume');
+    location.replace('/');
+  } catch (error) {
+    leaving = resetting = false;
+    throw error;
+  }
+}
+async function files() {
+  if (leaving || revealing) return;
+  play(false);
+  const myTicket = ++filesTicket;
+  const key = keyFor();
+  const modal = $('drawer');
+  modal.querySelector('h2').textContent = 'Encounter files · ' + clock(s.t);
+  const panel = $('content');
+  panel.replaceChildren();
+  panel.scrollTop = 0;
+  if (!modal.open) modal.showModal();
+  try {
+    const path = 'bedside/' + key + '/tree?as_of=' + s.t.toFixed(3);
+    const tree = await request(path);
+    if (!modal.open || myTicket !== filesTicket) return;
+    panel.innerHTML = '<div class="file-browser"><nav></nav><pre></pre></div>';
+    const nav = panel.querySelector('nav');
+    function display(file) {
+      panel.querySelector('pre').textContent = tree[file];
+      for (const b of nav.children) b.setAttribute('aria-pressed', b.textContent === file);
+    }
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.textContent = 'Copy agent command';
+    copy.onclick = async () => {
+      const command = `curl -fsS -H 'X-Reader: ${sessionStorage.reader}' '${location.origin}/api/${path}'`;
+      try {
+        await navigator.clipboard.writeText(command);
+        copy.textContent = 'Copied';
+      } catch {
+        panel.querySelector('pre').textContent = command;
+      }
+    };
+    nav.append(copy);
+    for (const file of Object.keys(tree)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = file;
+      b.onclick = () => display(file);
+      nav.append(b);
+    }
+    display('index.txt');
+  } catch (error) {
+    if (modal.open && myTicket === filesTicket) panel.textContent = error.message;
+  }
+}
 function seek(t) {
   if (leaving || revealing || drawer.sending()) return;
   play(false);
   const min = s.unveil ? 0 : s.t;
   const dest = clamp(t, min, s.unveil ? Math.floor(s.clip.end) : Infinity);
-  if (dest >= 305 && !s.unveil && !s.decision) setDecision();
+  if (dest >= 305 && !s.unveil && !s.spectator && !s.decision) setDecision();
   return read(dest).catch(fail);
 }
 async function change(name) {
@@ -238,7 +320,7 @@ async function change(name) {
   if (name === s.action) return;
   if (!s.unveil && (s.decision || s.t > 305)) return;
   s.action = name;
-  if (s.unveil) s.alternate = name !== s.ghost.name;
+  if (s.unveil) s.alternate = !!s.ghost && name !== s.ghost.name;
   await read(Math.min(s.t, 305), false, s.unveil);
 }
 function run() {
@@ -248,7 +330,7 @@ function run() {
     return;
   }
   if (loading || $('play').disabled) return;
-  if (!s.unveil && !s.decision) setDecision();
+  if (!s.unveil && !s.spectator && !s.decision) setDecision();
   choice(false);
   commands();
   play(true);
@@ -273,6 +355,14 @@ function controls() {
   $('reveal').onclick = () => unveil().catch(fail);
   $('cursor').oninput = (e) => seek(+e.target.value);
   $('back').onclick = () => seek(300);
+  $('close').onclick = () => $('drawer').close();
+  $('drawer').addEventListener('close', () => {
+    $('content').replaceChildren();
+    dirty = true;
+  });
+  $('drawer').addEventListener('click', (e) => {
+    if (e.target === $('drawer')) $('drawer').close();
+  });
   for (const b of all('[data-speed]'))
     b.onclick = () => {
       s.speed = +b.dataset.speed;
@@ -281,6 +371,13 @@ function controls() {
   window.addEventListener('resize', () => (dirty = true));
   document.addEventListener('keydown', (e) => {
     if (leaving || revealing || drawer.sending() || e.metaKey || e.altKey || e.ctrlKey) return;
+    if ($('drawer').open) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        $('drawer').close();
+      }
+      return;
+    }
     if (e.key === 'Escape') {
       if (!$('choices').hidden) choice(false);
       else drawer.open('');
@@ -319,15 +416,28 @@ function controls() {
 }
 function paint() {
   const obs = s.data.observations;
-  $('hr').textContent = fixed(obs.hr.at(-1), 0);
-  $('map').textContent = fixed(obs.map.at(-1), 0);
+  const hrText = fixed(obs.hr.at(-1), 0);
+  const mapText = fixed(obs.map.at(-1), 0);
+  if ($('hr').textContent !== hrText) $('hr').textContent = hrText;
+  if ($('map').textContent !== mapText) $('map').textContent = mapText;
   $('clock').textContent = clock(s.t);
   $('strip').classList.toggle('departed', s.departure);
   $('attention').hidden = !s.departure;
   $('estimateLabel').hidden = !s.data.belief || s.t > s.data.belief.forecast.times.at(-1);
-  $('meanName').textContent = s.mode === 'twin' ? 'Mask A · MAP' : 'MAP';
+  const meanText = s.mode === 'twin' ? 'Mask A · MAP' : 'MAP';
+  if ($('meanName').textContent !== meanText) $('meanName').textContent = meanText;
   horizon($('horizonTrace'), s);
-  wave($('arterial'), s.data.wave, s.data.wave.end, 8);
+  if (s.mode === 'twin') {
+    if (refTitle.textContent !== 'Mask B · MAP') refTitle.textContent = 'Mask B · MAP';
+    const hasOtherForecast = !!(s.other?.belief && s.t <= s.other.belief.forecast.times.at(-1));
+    refBox.classList.toggle('departed', !!s.otherDeparture);
+    const noteText = s.otherDeparture ? 'Outside forecast' : hasOtherForecast ? 'Approx. forecast' : '';
+    refNote.hidden = !noteText;
+    if (refNote.textContent !== noteText) refNote.textContent = noteText;
+    horizon($('arterial'), s, { data: s.other, departure: s.otherDeparture, ghost: s.otherGhost });
+  } else {
+    wave($('arterial'), s.data.wave, s.data.wave.end, 8);
+  }
 }
 function tick(now) {
   if (leaving) return;
@@ -391,14 +501,27 @@ async function start() {
   }
   const saved = JSON.parse(sessionStorage.resume || 'null');
   if (saved) {
-    s.t = Math.max(300, saved.t);
+    s.t = s.spectator ? Math.max(0, saved.t) : Math.max(300, saved.t);
     s.action = saved.action;
     s.applied = saved.applied;
     s.decision = saved.decision;
   }
   finish();
   $('shell').classList.toggle('paired', s.mode === 'twin');
-  await read(s.t);
+  refBox = document.querySelector('.reference');
+  [refTitle, refNote] = refBox.querySelectorAll('.plot-caption span');
+  if (s.mode === 'twin') {
+    refTitle.textContent = 'Mask B · MAP';
+    $('arterial').setAttribute('aria-label', 'Mask B arrived mean pressure and approximate forecast in mmHg');
+  }
+  if (s.spectator) {
+    await request('session/unveil', 'POST');
+    await read(s.t, false, true);
+    setGhosts();
+    commands();
+  } else {
+    await read(s.t);
+  }
   opticsView = optics(s, () => {});
   drawer = slate(s, {
     write: (payload) => request('bedside/' + keyFor() + '/chart?as_of=' + s.t.toFixed(3), 'POST', payload),
@@ -408,10 +531,13 @@ async function start() {
       dirty = true;
       opticsView.sync();
     },
+    files: () => files().catch(fail),
+    reset: () => resetEncounter().catch(fail),
   });
   window.addEventListener('pagehide', () => {
     leaving = true;
     play(false);
+    if (resetting) return;
     const { t, decision, action, applied } = s;
     sessionStorage.resume = JSON.stringify({ t, decision, action, applied });
   });
@@ -430,6 +556,7 @@ async function start() {
     gl: () => gl.getError(),
     renderer: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
     drawCalls: () => opticsView.renderer.info.render.calls,
+    framing: () => opticsView.framing(),
   };
   document.fonts.ready.then(() => (dirty = true));
   requestAnimationFrame(tick);

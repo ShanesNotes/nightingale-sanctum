@@ -49,4 +49,4 @@ inspector-holds 0 2 0
 inspector-tickets 0 2 0
 inspector-systems 0 2 0
 inspector-live 0 2 0
-job: exit 0 after 50 s; oom_kill 0
+job: exit 0 after 53 s; oom_kill 0
