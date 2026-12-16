@@ -10,7 +10,7 @@ p.on('console', (e) => {
   if (e.type() === 'error' || e.type() === 'warning') errors.push(e.text());
 });
 try {
-  await p.goto(`http://127.0.0.1:${process.env.PORT||8765}`);
+  await p.goto(`http://127.0.0.1:${process.env.PORT || 8765}`);
   await p.waitForFunction(() => window.sanctum);
   const report = {
     args,
@@ -33,16 +33,30 @@ try {
       max: pct(1),
     };
   };
-  for (let mode of ['bed', 'arena', 'forge']) {
-    await p.click('[data-mode=' + mode + ']');
-    if (mode === 'arena') await p.click('#unveil');
-    for (let projection of [3, 1, 2]) {
+  for (const mode of ['bed', 'chart', 'debrief', 'twin', 'comparison', 'bench', 'paired']) {
+    if (mode === 'chart') await p.click('#chart');
+    if (mode === 'twin' || mode === 'bench') {
+      await p.click('[data-mode=' + mode + ']');
+      await p.waitForFunction(() => !!window.sanctum);
+    }
+    if (mode === 'debrief' || mode === 'comparison') {
+      await p.click('#reveal');
+      await p.waitForSelector('#review');
+      await p.waitForTimeout(710);
+    }
+    if (mode === 'paired') {
+      await p.click('[data-bench=twin]');
+      await p.click('#unveil');
+    }
+    for (const projection of mode === 'bench' || mode === 'paired' ? [3, 1, 2] : [3]) {
       await p.keyboard.press(String(projection));
       if (!(await p.evaluate(() => sanctum.state.playing))) await p.click('#play');
       await p.waitForTimeout(550);
       await p.evaluate(() => sanctum.clear());
       await p.waitForTimeout(1900);
       const arr = await p.evaluate(() => sanctum.metrics());
+      if (arr.length < 90 || (await p.evaluate(() => sanctum.gl())) !== 0)
+        throw Error(mode + ' insufficient frame or GL evidence');
       const delivery = stat(arr.map((x) => x[0])),
         cpu = stat(arr.map((x) => x[1]));
       const data = { mode, projection, delivery, cpu, fps: +(1000 / delivery.mean).toFixed(2) };
@@ -53,12 +67,16 @@ try {
   console.log(errors);
   report.assessment = {
     budgetMs: 16.6,
+    frames: report.runs.reduce((n, r) => n + r.samples.length, 0),
+    slowestFps: Math.min(...report.runs.map((r) => r.fps)),
+    stalls: report.runs.flatMap((r) => r.samples).filter(([dt]) => dt > 20).length,
     slowestFrameP95: Math.max(...report.runs.map((r) => r.delivery.p95)),
     slowestCpuP95: Math.max(...report.runs.map((r) => r.cpu.p95)),
     overBudget: report.runs.flatMap((r) => r.samples).filter(([v]) => v >= 16.6).length,
   };
   if (
     errors.length ||
+    Math.round(report.assessment.slowestFps) < 60 ||
     report.assessment.slowestCpuP95 >= 16.6 ||
     (args.length > 4 && report.assessment.slowestFrameP95 >= 16.6)
   )

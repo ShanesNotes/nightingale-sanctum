@@ -7,40 +7,40 @@
     <title>Nightingale · Sanctum</title>
     <link rel="icon" href="/icon.svg" />
     <link rel="stylesheet" href="/console.css" />
+    <link rel="stylesheet" href="/bedside.css" />
     <script type="importmap">
       { "imports": { "three": "/three.module.js" } }
     </script>
   </head>
   <body>
-    <main class="shell" id="shell">
+    <main class="shell clinical" id="shell">
       <header class="mast">
         <div class="logo">
-          <strong>NIGHTINGALE</strong><b class="bars" aria-hidden="true"></b><span class="submark">SANCTUM</span>
+          <strong>NIGHTINGALE</strong><span class="submark">· THEORIA</span
+          ><b class="bars" aria-hidden="true"></b>
         </div>
         <nav class="bank" aria-label="Workspace">
-          <button class="key" data-mode="forge">
-            <svg viewBox="0 0 24 24"><path d="M3 7l9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5" /></svg>Forge
-          </button>
           <button class="key" data-mode="bed" aria-pressed="true">
             <svg viewBox="0 0 24 24">
               <rect x="2" y="3" width="20" height="15" rx="2" />
               <path d="M2 11h5l2-4 4 8 2-4h7M8 21h8" /></svg
             >Bedside
           </button>
-          <button class="key" data-mode="arena">
+          <button class="key" data-mode="twin">
             <svg viewBox="0 0 24 24">
               <path
                 d="M12 2v20M8 7H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h4M16 7h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4"
               /></svg
             >Twin mask
           </button>
+          <button class="key" data-mode="bench">
+            <svg viewBox="0 0 24 24"><path d="M3 7l9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5" /></svg>Bench
+          </button>
         </nav>
         <div class="latches">
-          <button id="lang" title="Switch register · L or Tab" aria-pressed="false">
-            <span>Register</span><b id="register">RN</b><i class="rocker"></i>
-          </button>
+          <span class="stamp">Nonclinical</span>
           <button id="chassis" title="Switch enclosure · B" aria-pressed="false">
-            <span>Chassis</span><b id="finish">Vigil</b><i class="rocker"></i>
+            <b id="finish">Vigil</b><i class="rocker"></i>
           </button>
         </div>
       </header>
@@ -52,7 +52,10 @@
               <svg id="leaders" aria-hidden="true"></svg>
               <div id="labels"></div>
               <div id="upper">
-                <span><i class="led"></i><span id="source">GP 19</span><span id="stageStatus" class="stage-status" hidden></span></span>
+                <span
+                  ><i class="led"></i><span id="source"></span
+                  ><span id="stageStatus" class="stage-status" hidden></span
+                ></span>
                 <button id="info" title="Source files, units and keyboard controls">
                   Source log <svg viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12" /></svg>
                 </button>
@@ -69,14 +72,35 @@
               </div>
               <div id="error" role="status">Reading instrument captures…</div>
             </div>
-            <div class="waveStrip" id="strip">
-              <button id="waveInfo" title="Arterial pressure · independent 100 Hz capture c273a94e"><span>Arterial · 100 Hz · mmHg</span></button>
-              <canvas id="wave"></canvas>
-              <button id="chart" title="Bedside 1 Hz chart · capture 307caf19">
-                <span
-                  >Chart <svg viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12" /></svg></span
-                ><b id="chartTime">—</b>
+            <div class="waveStrip" id="benchStrip">
+              <button id="waveInfo" title="Arterial pressure · independent 100 Hz capture c273a94e">
+                <span>Arterial · 100 Hz · mmHg</span>
               </button>
+              <canvas id="wave"></canvas>
+              <button id="files" title="Open this encounter’s bedside files">
+                <span>Files ↗</span><b id="chartTime">—</b>
+              </button>
+            </div>
+            <div id="strip">
+              <div id="numbers">
+                <div><span>HR</span><strong id="hr">—</strong><small>bpm</small></div>
+                <div><span>MAP</span><strong id="map">—</strong><small>mmHg</small></div>
+              </div>
+              <div class="pressure">
+                <div class="plot-caption">
+                  <span id="meanName">MAP</span
+                  ><span id="attention" role="status" hidden>Outside forecast</span
+                  ><span id="estimateLabel">Approx. forecast</span>
+                </div>
+                <canvas
+                  id="horizonTrace"
+                  aria-label="Arrived mean pressure and approximate forecast in mmHg"
+                ></canvas>
+              </div>
+              <div class="reference">
+                <div class="plot-caption"><span>Arterial · 100Hz</span><span>Separate recording</span></div>
+                <canvas id="arterial" aria-label="Separate arterial pressure recording in mmHg"></canvas>
+              </div>
             </div>
             <div class="selector">
               <nav class="bank" aria-label="3D projection">
@@ -88,6 +112,7 @@
           </section>
         </div>
         <aside id="bay" class="panel"></aside>
+        <aside id="slate" class="panel" hidden></aside>
       </section>
       <section class="transport panel">
         <div class="deck">
@@ -103,6 +128,47 @@
             <button data-speed="4" class="key">4×</button>
             <button data-speed="32" class="key">Max</button>
           </div>
+        </div>
+        <div id="journey">
+          <div id="question">
+            <div id="choice">
+              <button id="course" class="key" aria-expanded="false" aria-controls="choices">Stand</button>
+              <div id="choices" class="panel" hidden></div>
+            </div>
+            <span id="gain"></span>
+            <button id="perform" class="apply key">Apply</button>
+          </div>
+          <div id="courseState" hidden><strong id="currentAction"></strong><span id="duration"></span></div>
+          <div id="rewind" hidden>
+            <button
+              class="key"
+              id="back"
+              title="Rewind to the question at 05:00"
+              aria-label="Rewind to question"
+            >
+              <svg viewBox="0 0 24 24"><path d="M4 4v16M20 5L7 12l13 7Z" /></svg>
+            </button>
+            <input
+              type="range"
+              id="cursor"
+              aria-label="Replay time in seconds"
+              min="0"
+              max="608"
+              step=".01"
+            />
+            <span id="ghost"></span>
+          </div>
+        </div>
+        <div class="bank" id="actions">
+          <button class="key" id="chart" aria-expanded="false" aria-controls="slate">
+            <svg viewBox="0 0 24 24"><path d="M8 5H4v16h16V5h-4M9 3h6v4H9zM8 12h8m-8 4h6" /></svg>Chart
+          </button>
+          <button class="key" id="reveal">
+            <svg viewBox="0 0 24 24">
+              <path d="M2 12Q12 -2 22 12Q12 26 2 12Z" />
+              <circle cx="12" cy="12" r="3" /></svg
+            ><span>Unveil</span>
+          </button>
         </div>
         <div class="tapeWrap">
           <div class="tapeTop">
@@ -125,12 +191,12 @@
           </button>
         </div>
       </section>
-      <footer class="footer" id="ledger" aria-label="Known limits and resistance ledger">
+      <footer class="footer" id="ledger" aria-label="Known limits and solver limits">
         <button
           type="button"
           class="ledger-lead"
           data-limit=""
-          title="Open resistance ledger · known solver limits and unmodeled channels"
+          title="Open solver limits · known solver limits and unmodeled channels"
         >
           <i class="led" aria-hidden="true"></i><span id="ledgerName">Limits</span>
         </button>
@@ -150,12 +216,7 @@
         >
           Chloride stop 519 s
         </button>
-        <button
-          type="button"
-          class="chip"
-          data-limit="ra"
-          title="NC 112 · B1 right atrium drain stop at 0.000887 mL"
-        >
+        <button type="button" class="chip" data-limit="ra" title="NC 112 · B1 right atrium drain stop">
           Atrium drain stop
         </button>
         <button
@@ -182,7 +243,6 @@
         >
           Papers pending
         </button>
-        <em class="nonclinical" title="Synthetic research recording · nonclinical">Nonclinical</em>
       </footer>
       <i class="fastener fastener-shell f-tl" aria-hidden="true"></i>
       <i class="fastener fastener-shell f-tr" aria-hidden="true"></i>
@@ -199,6 +259,6 @@
       <div id="content"></div>
     </dialog>
     <div role="status" id="toast"></div>
-    <script type="module" src="/app.js"></script>
+    <script type="module" src="/bedside.js"></script>
   </body>
 </html>

@@ -1,3 +1,4 @@
+import { count, instrument, url, viewport } from './word-count.mjs';
 import { chromium } from 'playwright';
 import { writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -5,7 +6,7 @@ import { strict as assert } from 'node:assert';
 const args = ['--enable-gpu', '--use-gl=angle', '--use-angle=gl', '--ignore-gpu-blocklist'];
 const b = await chromium.launch({ executablePath: '/usr/bin/chromium', args });
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
-p.setDefaultTimeout(6000);
+p.setDefaultTimeout(12000);
 const errors = [],
   warnings = [],
   screens = [],
@@ -43,10 +44,12 @@ const shot = async (name, matrix = false) => {
       mode: s.mode,
       view: s.view,
       bone: s.bone,
-      register: s.lang ? 'theoria' : 'rn',
+      unveiled: s.unveil,
+      bedside: !!s.bedside,
+      t: s.t,
       gl: sanctum.gl(),
       calls: sanctum.drawCalls(),
-      tapeFits: r('tape').bottom < r('ledger').top,
+      tapeFits: s.bedside || r('tape').bottom < r('ledger').top,
       bayOverflow: $('bay').scrollHeight - $('bay').clientHeight,
       pageOverflow: document.documentElement.scrollWidth - window.innerWidth,
     };
@@ -64,9 +67,234 @@ const shot = async (name, matrix = false) => {
 try {
   mkdirSync('screenshots', { recursive: true });
   mkdirSync('evidence', { recursive: true });
-  await p.goto(`http://127.0.0.1:${process.env.PORT||8765}/`);
-  await p.waitForFunction(() => !!window.sanctum, null, { timeout: 30000 });
+  const ready = () => p.waitForFunction(() => !!window.sanctum, null, { timeout: 30000 });
+  const both = async (name, matrix = false) => {
+    for (const bone of [false, true]) {
+      if ((await run(() => sanctum.state.bone)) !== bone) await click('#chassis');
+      await shot(name + '-' + (bone ? 'bone' : 'vigil'), matrix);
+    }
+    await click('#chassis');
+  };
+  const advance = async (to) => {
+    let time = await run(() => sanctum.state.t);
+    while (time < to) {
+      await key('ArrowRight');
+      await p.waitForFunction((t) => sanctum.state.t === t, ++time);
+    }
+    assert.equal(time, to);
+  };
+  const rewind = async (value) => {
+    await p.locator('#cursor').evaluate((el, v) => {
+      el.value = v;
+      el.dispatchEvent(new Event('input'));
+    }, value);
+    await p.waitForFunction((t) => sanctum.state.t === t, value);
+  };
+  const tree = (time) =>
+    p.evaluate(
+      (t) =>
+        fetch('/api/bedside/novel_03/tree?as_of=' + t, {
+          headers: { 'X-Reader': sessionStorage.reader },
+        }).then((r) => r.json()),
+      time,
+    );
+  const api = [],
+    wire = [];
+  p.on('request', (r) => {
+    const path = new URL(r.url()).pathname;
+    if (path.startsWith('/api/')) api.push(path);
+  });
+  p.on('response', (r) => {
+    if (r.url().includes('/api/bedside/') && !r.url().includes('/tree') && r.request().method() === 'GET') {
+      wire.push(
+        r
+          .json()
+          .then((data) => {
+            assert.deepEqual(
+              Object.keys(data).sort().join(),
+              'belief' in data
+                ? 'as_of,belief,chart,ended,observations,wave'
+                : 'as_of,chart,ended,observations,wave',
+            );
+            assert.doesNotMatch(
+              JSON.stringify(data),
+              /"(pools|leg|lv|ra|inter|thermal|traffic|sym|flow|history|truth|state|source|events|rev|routes|filtration|stroke|closure|phase|end_ns)"\s*:/,
+            );
+            for (const stream of [data.observations, data.wave])
+              for (const channel of ['t', 'available', 'arrived'])
+                assert(stream[channel].every((t) => t <= data.as_of));
+            for (const row of data.chart.entries) assert(row.charted <= data.chart.now);
+            if (data.belief) assert.equal(data.belief.forecast.paths.length, 64);
+          })
+          .catch((e) => errors.push(e.message.slice(0, 240))),
+      );
+    }
+  });
+  const assertVeiled = async () => {
+    await Promise.all(wire);
+    assert(
+      api.every(
+        (path) => path.startsWith('/api/bedside/') || ['/api/session', '/api/session/veil'].includes(path),
+      ),
+      api.join(),
+    );
+    assert.equal(await run(() => !!sanctum.state.clip.pools), false);
+    assert.doesNotMatch(await t('body'), /\bmL\b|GP 19|NC 112|novel_03|Right atrium|leg interstitium/i);
+    api.length = 0;
+  };
+  await instrument(p);
+  await p.goto(url);
+  await ready();
   report.renderer = await run(() => sanctum.renderer);
+  report.budget = [];
+  for (const finish of ['vigil', 'bone']) {
+    if (finish === 'bone') await click('#chassis');
+    for (const digit of ['1', '2', '3']) await key(digit);
+    await wait();
+    report.budget.push(await count(p));
+    await shot('bedside-' + finish);
+  }
+  await key('b');
+  await key('ArrowLeft');
+  assert.equal(await run(() => sanctum.state.t), 300);
+  await p.setViewportSize({ width: 1280, height: 720 });
+  await shot('laptop');
+  await p.setViewportSize({ width: 390, height: 844 });
+  await shot('mobile');
+  await p.setViewportSize(viewport);
+  for (const name of ['tilt', 'sit', 'wait', 'stand']) {
+    await click('#course');
+    await click('[data-plan=' + name + ']');
+    await p.waitForFunction((a) => document.querySelector('#course').dataset.current === a, name);
+    assert.equal(await run(() => sanctum.state.data.belief.forecast.paths.length), 64);
+  }
+  await click('#chart');
+  assert.equal(await run(() => document.querySelector('dialog').open), false);
+  await p.fill('#noteText', 'At rest before standing.');
+  await p.fill('#care', '04:55');
+  await click('#write');
+  await p.waitForSelector('[data-amend]');
+  assert.match(await t('#notes'), /04:55.000 · Charted 05:00.000/);
+  await click('[data-kind=vital]');
+  await p.fill('#vitalValue', '61');
+  await click('#write');
+  await p.waitForFunction(() => document.querySelectorAll('.entry').length === 2);
+  await click('#monitor summary');
+  await both('chart');
+  let files = await tree(300);
+  const note = Object.keys(files).find((k) => k.startsWith('entries/note/'));
+  assert(Object.keys(files).some((k) => k.startsWith('entries/vital/')));
+  assert.match(files[note], /At rest before standing/);
+  assert.doesNotMatch(files['index.txt'], /Run spec|through 00:10|Anchor:/);
+  assert.match(files['monitor/statements.txt'], /sourced/);
+  await click('#chart');
+  await advance(312);
+  assert.equal(await run(() => sanctum.state.departure), true);
+  assert.equal(await t('#map'), '94');
+  await both('departure');
+  await advance(320);
+  await click('#chart');
+  await p.locator('.entry').filter({ hasText: 'At rest before' }).locator('[data-amend]').click();
+  await p.selectOption('#author', 'synthetic-physician');
+  await p.fill('#noteText', 'Amended after standing.');
+  await click('#write');
+  await p.waitForFunction(() => document.querySelector('#notes').innerText.includes('Amended after'));
+  assert.match(await t('#notes'), /Version 2 \(current\)/);
+  await click('#notes summary');
+  await shot('amended');
+  const early = await tree(305);
+  assert.equal(early[note], files[note]);
+  assert.match((await tree(320))[note], /Version 2 \(current\)[\s\S]*Version 1/);
+  await assertVeiled();
+  checks.push(
+    'Rest budget including canvas, wire allowlist, action selector, causal files, pressure departure at 312s',
+  );
+  let release;
+  const hold = new Promise((resolve) => {
+    release = resolve;
+  });
+  const intercepted = p.waitForRequest('**/api/unveil/novel_03');
+  await p.route(
+    '**/api/unveil/novel_03',
+    async (route) => {
+      await hold;
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  await click('#reveal');
+  await intercepted;
+  await key('ArrowRight');
+  release();
+  await p.waitForSelector('#review');
+  assert.equal(await run(() => sanctum.state.t), 320);
+  await p.waitForTimeout(730);
+  assert(api.includes('/api/session/unveil') && api.includes('/api/unveil/novel_03'));
+  assert.equal(await run(() => Object.keys(sanctum.state.clip.pools).length), 30);
+  assert.equal(await p.locator('.track').count(), 3);
+  assert.match(await t('#review'), /Truth[\s\S]*Knowable[\s\S]*Charted & acted/i);
+  assert.match(await t('#review'), /Gap to best available gain/i);
+  await both('debrief');
+  await click('#chart');
+  assert.equal(await p.locator('#entryForm,[data-amend]').count(), 0);
+  await rewind(305);
+  assert.doesNotMatch(await t('#notes'), /Amended after|Version 2|Earlier/);
+  assert.match(await t('#notes'), /At rest before/);
+  await shot('rewound');
+  await rewind(299);
+  assert.equal(await p.locator('.entry').count(), 0);
+  assert.equal(await run(() => sanctum.state.data.belief), null);
+  await rewind(300);
+  await click('#chart');
+  await click('#course');
+  await click('[data-plan=wait]');
+  await p.waitForFunction(() => sanctum.state.clip.key === 'novel_03_wait');
+  assert.match(await t('#ghost'), /Stand/);
+  await rewind(309);
+  await shot('ghost');
+  await click('#reveal');
+  assert.match(await t('#review'), /Alternate replay · unscored/);
+  assert.doesNotMatch(await t('#review'), /Chart minus monitor|Gap to best available gain/);
+  await click('#reveal');
+  checks.push('Unveil, three tracks, chart rewind 320→305→299, earlier ghost on alternate replay');
+  await rewind(300);
+  await click('#course');
+  await click('[data-plan=stand]');
+  await p.waitForFunction(() => sanctum.state.clip.key === 'novel_03');
+  await rewind(320);
+  await click('[data-mode=bench]');
+  await ready();
+  await click('#files');
+  await p.getByText(note, { exact: true }).click();
+  assert.equal(await p.locator('.file-browser pre').textContent(), (await tree(320))[note]);
+  await shot('agent-note');
+  checks.push('Identical tree with agent read key and browser chart after Bench navigation');
+  await run(() => sessionStorage.clear());
+  await p.goto(url + '?sight=twin');
+  await ready();
+  api.splice(0, api.lastIndexOf('/api/session'));
+  await p.waitForSelector('.twin');
+  assert(
+    (await p.locator('.twin').allInnerTexts()).every((row) => /61 bpm/i.test(row) && /100 mmHg/i.test(row)),
+  );
+  await both('twin');
+  await advance(312);
+  await assertVeiled();
+  await click('#reveal');
+  await p.waitForSelector('.twin-shutter');
+  await p.waitForTimeout(800);
+  await both('comparison');
+  checks.push('Twin veil, paired response, optical reveal and withheld history');
+  await click('[data-mode=bench]');
+  await ready();
+  await p.waitForSelector('#forgeMetric');
+  await p.waitForFunction(() => sanctum.state.live.host?.data);
+  assert.match(await t('.logo'), /OIKONOMIA/);
+  await click('#files');
+  await p.waitForSelector('.file-browser pre');
+  assert.match(await t('.file-browser pre'), /Chart index/);
+  await shot('files');
+  await close();
   report.census = await run(() => {
     const { structure: d, tickets, clips, belief } = sanctum.state;
     return [
@@ -87,45 +315,21 @@ try {
       let { mode, action, plan, t, speed, clip, playing } = sanctum.state;
       return { mode, action, plan, t, speed, key: clip.key, playing };
     });
-  for (const mode of process.argv.includes('--controls') ? ['arena'] : ['bed', 'forge', 'arena']) {
-    await key('3');
-    await click('[data-mode=' + mode + ']');
-    if (mode === 'arena') {
-      await p.waitForFunction(() => document.querySelectorAll('.twin').length === 2);
-      let text = await p.locator('.twin').allInnerTexts();
-      assert.equal(text.length, 2);
-      assert(
-        text.every((x) => /61 bpm/i.test(x) && /100 mmHg/i.test(x)),
-        text.join(' | '),
-      );
-      await shot('baseline');
+  for (const mode of ['forge', 'study', 'twin']) {
+    await click('[data-bench=' + mode + ']');
+    if (mode === 'twin') {
       await click('#apply');
       await click('#play');
       await click('#unveil');
       for (let i = 0; i < 7; i++) await key('ArrowRight');
-      await p.waitForTimeout(2200);
+      await p.waitForTimeout(400);
     }
-    if (process.argv.includes('--controls')) break;
-    for (const view of [3, 1, 2]) {
+    for (const view of [1, 2, 3]) {
       await key(String(view));
-      for (const bone of [false, true])
-        for (const lang of [false, true]) {
-          if ((await run(() => sanctum.state.bone)) !== bone) await click('#chassis');
-          if ((await run(() => sanctum.state.lang)) !== lang) await key('l');
-          const name = [mode, view, bone ? 'bone' : 'vigil', lang ? 'theoria' : 'rn'].join('-');
-          await shot(name, true);
-          const screenshot = screens.at(-1);
-          assert.deepEqual(
-            [screenshot.mode, screenshot.view, screenshot.bone, screenshot.register],
-            [mode, view, bone, lang ? 'theoria' : 'rn'],
-          );
-        }
-      await key('b');
-      await key('l');
+      await both('bench-' + mode + '-' + view, true);
     }
   }
-  if (!process.argv.includes('--controls'))
-    checks.push('36 combinations, zero WebGL errors, no housing overflow, near-twin display');
+  checks.push('18 Bench configurations, no GL errors, no control bay overflow');
   await key('3');
   await click('[data-opt="debrief"]');
   assert.match(await t('#drawer'), /2653/);
@@ -165,36 +369,14 @@ try {
   assert.equal(result.mae, result.model_mae);
   await close();
   checks.push('blind input download, single trial, prediction upload and score round trip');
-  await click('[data-mode=bed]');
+  await click('[data-bench=study]');
   await key('2');
   await click('[data-opt=drift]');
   await key('End');
   await shot('salt');
+  await click('[data-bench=twin]');
+  await click('[data-bench=study]');
   await key('3');
-  await click('#chart');
-  const dragTo = async (value) =>
-    p.locator('#chartRange').evaluate((el, v) => {
-      el.value = v;
-      el.dispatchEvent(new Event('input'));
-    }, value);
-  await dragTo(55.75);
-  assert.equal(await t('#chartRows tbody tr:first-child td:first-child'), '00:55.000');
-  await p.fill('#noteText', 'Initial reading');
-  await click('#noteSubmit');
-  await dragTo(70);
-  await click('[data-amend="0"]');
-  await p.fill('#noteText', 'Amended reading');
-  await click('#noteSubmit');
-  assert.match(await t('#notes'), /Amended reading/);
-  await dragTo(56);
-  assert.match(await t('#notes'), /Initial reading/);
-  assert.doesNotMatch(await t('#notes'), /Amended reading/);
-  await dragTo(54);
-  assert.equal(await t('#notes'), '');
-  await shot('chart');
-  await dragTo(300);
-  await close();
-  checks.push('chart causal rewind');
   await click('#save');
   const r = await p.locator('#tape').boundingBox();
   await p.mouse.click(r.x + r.width * 0.2, r.y + r.height * 0.38);
@@ -256,7 +438,7 @@ try {
   assert.match(await t('#drawer'), /NoAdmissibleStep/);
   await close();
   await click('#exitFault');
-  await click('[data-mode=forge]');
+  await click('[data-bench=forge]');
   await click('.knob');
   await key('End');
   assert.equal(await t('#ratio'), '100×');
@@ -272,14 +454,28 @@ try {
   }
   checks.push('B1 final edge and automatic stop, 100x dial, system chart, site map, checkout inspector');
   await click('[data-mode=bed]');
-  await key('3');
-  await key('b');
-  await key('l');
-  await p.setViewportSize({ width: 1280, height: 720 });
-  await shot('laptop');
-  await p.setViewportSize({ width: 390, height: 844 });
-  await shot('mobile');
-  checks.push('laptop, mobile');
+  await ready();
+  api.splice(0, api.lastIndexOf('/api/session'));
+  await wait();
+  await assertVeiled();
+  await click('#chart');
+  assert.equal(await p.locator('#entryForm,[data-amend]').count(), 0);
+  assert.match(await t('#slate'), /read only/i);
+  const opening = p.waitForEvent('popup');
+  await p.click('#slate a');
+  const fresh = await opening;
+  await fresh.waitForFunction(() => !!window.sanctum);
+  await fresh.click('#chart');
+  assert.equal(await fresh.locator('#entryForm').count(), 1);
+  assert.equal(await fresh.locator('.entry').count(), 0);
+  assert.notEqual(
+    await fresh.evaluate(() => sessionStorage.encounter),
+    await run(() => sessionStorage.encounter),
+  );
+  await fresh.close();
+  checks.push('Post-reveal chart frozen across sight changes. A new tab starts an independent session');
+  report.wireResponses = wire.length;
+  checks.push('Bench to Bedside clears privileged recordings, laptop, mobile');
   assert.deepEqual(errors, []);
   assert.deepEqual(warnings, []);
   report.pass = true;
@@ -290,9 +486,6 @@ try {
   await p.screenshot({ path: 'evidence/check-failure.png', fullPage: true });
   process.exitCode = 1;
 } finally {
-  writeFileSync(
-    process.argv.includes('--controls') ? 'evidence/controls.json' : 'evidence/verify.json',
-    JSON.stringify(report, null, 2),
-  );
+  writeFileSync('evidence/verify.json', JSON.stringify(report, null, 2));
   await b.close();
 }

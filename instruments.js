@@ -64,7 +64,7 @@ export function wave(canvas, data, t, seconds = 10) {
   const plotW = Math.max(1, w - padLeft - padRight),
     plotH = Math.max(1, h - padTop - padBot);
   const y = (val) => padTop + plotH * (1 - (val - 58) / 106);
-  const levels = h >= 90 ? [60, 90, 120, 150] : [60, 110, 160];
+  const levels = canvas.id === 'arterial' ? [60, 100, 140] : h >= 90 ? [60, 90, 120, 150] : [60, 110, 160];
 
   c.beginPath();
   for (const mmhg of levels) {
@@ -197,7 +197,7 @@ export function tapeLayout(s) {
     h = $('tape').clientHeight;
   const left = w < 520 ? 64 : 84,
     right = w - 15;
-  const min = s.fault ? 507 : s.mode === 'arena' ? 300 : 0;
+  const min = s.fault ? 507 : s.mode === 'twin' ? 300 : 0;
   const fork = s.fault ? 510 : 305,
     max = s.fault ? s.clip.end : 608;
   // Give the short diagnostic window enough physical travel to inspect individual beats.
@@ -207,7 +207,7 @@ export function tapeLayout(s) {
         [fork, 0.38],
         [max, 1],
       ]
-    : s.mode === 'arena'
+    : s.mode === 'twin'
       ? [
           [min, 0],
           [fork, 0.15],
@@ -238,7 +238,7 @@ export function tapeLayout(s) {
     time = (v) => interp((v - left) / (right - left), 1, 0);
   const rows = s.fault
     ? ['B1']
-    : s.mode === 'arena'
+    : s.mode === 'twin'
       ? ['Mask A', 'Mask B', 'Wait']
       : ['Wait', 'Stand', s.action === 'sit' ? 'Sit' : s.plan === 'sit' ? 'Sit' : 'Tilt'];
   const topPad = rows.length === 1 ? h * 0.39 : Math.max(8, Math.min(11, h * 0.14));
@@ -273,7 +273,7 @@ export function tape(s) {
   c.textAlign = 'center';
   const labels = s.fault
     ? [507, 508, 509, 510, 511, 512]
-    : s.mode === 'arena'
+    : s.mode === 'twin'
       ? [300, 305, 320, 338, 450, 600]
       : [0, 150, 300, 305, 320, 338, 450, 600];
   let last = -60;
@@ -286,8 +286,8 @@ export function tape(s) {
       last = u;
     }
   }
-  const arena = s.mode === 'arena',
-    active = arena
+  const twin = s.mode === 'twin',
+    active = twin
       ? s.applied && s.action !== 'wait'
         ? [0, 1]
         : [2]
@@ -301,7 +301,7 @@ export function tape(s) {
     const selected = active.includes(i);
     const end = s.fault
       ? max
-      : ['Tilt', 'Sit'].includes(name) || (arena && i < 2 && ['tilt', 'sit'].includes(s.action))
+      : ['Tilt', 'Sit'].includes(name) || (twin && i < 2 && ['tilt', 'sit'].includes(s.action))
         ? 338
         : 608;
     let laneColor, alpha, width;
@@ -309,7 +309,7 @@ export function tape(s) {
       laneColor = col.vermilion;
       alpha = 1;
       width = 2.6;
-    } else if (arena) {
+    } else if (twin) {
       if (s.applied && s.action !== 'wait') {
         laneColor = i === 0 ? col.teal : i === 1 ? col.amber : col.vermilion;
         alpha = selected ? 1 : 0.78;
@@ -361,7 +361,7 @@ export function tape(s) {
     c.globalAlpha = 1;
     if (selected && s.t > fork) dot(c, x(s.t), trackY(i, s.t), 4, laneColor);
   }
-  if (!s.fault && !arena)
+  if (!s.fault && !twin)
     for (const e of s.clip.events.filter((e) => e.t < fork)) dot(c, x(e.t), base, 2.8, col.label);
   dot(c, x(fork), base, 4.4, col.amber);
   dot(c, x(fork), base, 2.4, s.bone ? '#e8dfc8' : '#1b2828');
@@ -396,17 +396,111 @@ export function cadence(canvas, ratio, t) {
       const active = a === 0 || i % ratio === 0,
         x = padX + (i * spanW) / 99,
         y = padY + a * halfH + 1;
-      line(
-        c,
-        x,
-        y,
-        x,
-        y + (active ? halfH - 3 : 2),
-        active ? (a ? '#efe8d4' : '#79e1c9') : '#4f756f',
-      );
+      line(c, x, y, x, y + (active ? halfH - 3 : 2), active ? (a ? '#efe8d4' : '#79e1c9') : '#4f756f');
     }
   }
   const idx = ((Math.floor(t * 10) % 100) + 100) % 100,
     x = padX + (idx * spanW) / 99;
   line(c, x, 1, x, h - 1, '#efb956', 2);
+}
+
+export function outside(obs, forecast) {
+  if (!forecast || !Number.isFinite(obs.map.at(-1))) return false;
+  const j = forecast.times.indexOf(obs.t.at(-1));
+  const last = Math.round(obs.map.at(-1));
+  return j >= 0 && (last < Math.round(forecast.q05[j]) || last > Math.round(forecast.q95[j]));
+}
+
+export function horizon(canvas, s) {
+  const [c, w, h] = context(canvas);
+  if (!w || !h) return;
+  const { observations: obs, belief } = s.data;
+  const f = belief?.forecast;
+  const time = s.t;
+  const margin = 38,
+    right = w - 12,
+    top = 12,
+    bottom = h - 26;
+  const past = 25,
+    future = 35;
+  const x = (t) => margin + ((right - margin) * (t - time + past)) / (past + future);
+  const start = at(obs.t, time - past);
+  const low = Math.min(90, ...obs.map.slice(Math.max(0, start)).filter(Number.isFinite));
+  const high = Math.max(110, ...obs.map.slice(Math.max(0, start)).filter(Number.isFinite));
+  const range = Math.ceil(Math.max(100 - low, high - 100) / 5) * 5;
+  const y = (v) => top + (bottom - top) * (0.5 + (100 - v) / (2 * range));
+  c.textAlign = 'right';
+  for (const tick of [100 - range, 100, 100 + range]) {
+    const gy = y(tick);
+    c.fillStyle = '#9cb8b7';
+    c.fillText(String(tick), margin - 9, gy);
+    line(c, margin - 3, gy, right, gy, '#71aba938');
+  }
+  c.save();
+  c.beginPath();
+  c.rect(margin - 1, 0, right - margin + 2, bottom + 6);
+  c.clip();
+  function curve(times, values, from, until, color, width, pattern = []) {
+    c.setLineDash(pattern);
+    c.beginPath();
+    let begun = false;
+    for (let i = Math.max(0, at(times, from)); i < times.length && times[i] <= until; i++) {
+      if (!Number.isFinite(values[i])) {
+        begun = false;
+        continue;
+      }
+      const u = x(times[i]),
+        v = y(values[i]);
+      if (begun) c.lineTo(u, v);
+      else c.moveTo(u, v);
+      begun = true;
+    }
+    c.strokeStyle = color;
+    c.lineWidth = width;
+    c.stroke();
+    c.setLineDash([]);
+  }
+  if (f) {
+    const end = time + future + 1;
+    const from = Math.max(0, at(f.times, time - past));
+    const to = Math.min(f.times.length - 1, at(f.times, end));
+    c.beginPath();
+    for (let i = from; i <= to; i++) c.lineTo(x(f.times[i]), y(f.q95[i]));
+    for (let i = to; i >= from; i--) c.lineTo(x(f.times[i]), y(f.q05[i]));
+    c.closePath();
+    c.fillStyle = '#b8d8eb18';
+    c.fill();
+    c.save();
+    c.beginPath();
+    c.rect(x(time), 0, w, h);
+    c.clip();
+    for (const row of f.paths) curve(f.times, row, time, end, '#b8d8eb15', 0.85, [3, 4]);
+    c.restore();
+    for (const bound of [f.q05, f.q95]) curve(f.times, bound, time - past, end, '#b8d8eb99', 1, [4, 5]);
+    curve(f.times, f.median, time, end, '#b8d8ebef', 1.65, [6, 5]);
+  }
+  if (s.ghost && (s.t < s.ghost.until || s.alternate)) {
+    const g = s.ghost;
+    curve(g.t, g.map, time - past, Math.min(g.until, time + future), '#f0e8d4bb', 1.65, [1, 4]);
+  }
+  line(c, x(time), top - 6, x(time), bottom + 6, '#83b8bb88');
+  curve(obs.t, obs.map, time - past, time, '#79e1c9', 2);
+  const v = obs.map.at(-1);
+  if (Number.isFinite(v)) {
+    const u = x(obs.t.at(-1));
+    if (s.departure) {
+      c.beginPath();
+      c.arc(u, y(v), 8, 0, Math.PI * 2);
+      c.lineWidth = 2;
+      c.strokeStyle = '#efb956';
+      c.stroke();
+    }
+    dot(c, u, y(v), 4, '#79e1c9');
+  }
+  c.restore();
+  c.fillStyle = '#b8d8eb';
+  c.textAlign = 'center';
+  c.fillText('NOW', x(time), h - 9);
+  c.textAlign = 'right';
+  c.fillText('+35s', right, h - 9);
 }

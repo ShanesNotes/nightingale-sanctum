@@ -10,6 +10,7 @@ import json
 import math
 import re
 import runpy
+from bisect import bisect_left, bisect_right
 from functools import cache
 from pathlib import Path
 
@@ -473,3 +474,36 @@ def replay(key):
     if key in ("wave", "chart"):
         return dict(**_meta(key), **_observations(key))
     return _edges(key)
+
+
+BEDSIDE_KEYS = {
+    subject + suffix: (subject, suffix[1:] or "stand")
+    for subject in ("novel_03", "novel_01")
+    for suffix in ("", "_wait", "_sit", "_tilt")
+}
+
+
+@cache
+def bedside_lens(key):
+    """Read the lens directly. Its verification must not depend on opening the State replay."""
+    if key != "wave":
+        if key not in BEDSIDE_KEYS:
+            raise KeyError(key)
+        _verify(_runs()[key][0], ["spec.txt", "catalogue.txt", "lens.npy"])
+    lens = _observations(key)
+    channels = ("abp",) if key == "wave" else ("hr", "map")
+    return {name: lens[name] for name in ("t", "available", "hz", *channels)}
+
+
+def arrived(lens, seconds, window=None):
+    """The pilot has no separate arrival log. Fall back to recorded availability."""
+    first = bisect_left(lens["t"], seconds - window) if window else 0
+    stop = bisect_right(lens["t"], seconds)
+    arrivals = lens.get("arrived", lens["available"])
+    rows = [i for i in range(first, stop) if max(lens["available"][i], arrivals[i]) <= seconds]
+    channels = ("abp",) if "abp" in lens else ("hr", "map")
+    return {
+        "hz": lens["hz"],
+        "arrived": [arrivals[i] for i in rows],
+        **{key: [lens[key][i] for i in rows] for key in ("t", "available", *channels)},
+    }

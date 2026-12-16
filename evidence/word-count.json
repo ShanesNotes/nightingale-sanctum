@@ -3,49 +3,43 @@
     "width": 1440,
     "height": 900
   },
-  "state": "at rest, fresh profile, default register",
+  "state": "Bedside at rest, chart stowed",
   "rows": [
     {
       "mode": "bed",
-      "projection": "3",
-      "words": 131,
-      "controls": 41,
-      "text": "NIGHTINGALE SANCTUM FORGE BEDSIDE TWIN MASK REGISTER RN CHASSIS VIGIL SYMPATHETIC 0.434 au LEFT VENTRICLE 103.2 mL GLOMERULAR 36.5 mL LEG INTERSTITIUM 2649.1 mL RIGHT ATRIUM 43.8 mL LEG VEINS 469.4 mL GP 19 / NOVEL 03 / FLAT SOURCE LOG HEART RATE 61 bpm MEAN PRESSURE 100 mmHg OBSERVATION RECENTER Arterial · 100 Hz · mmHg Chart 05:00 1 APPARATUS 2 PHASE SPACE 3 ANATOMY BELIEF MODEL 64 PATHS · STAND APPROXIMATE Leg tissue water change · mL Stand pressure drop 0–30 s median 7.52 mmHg MODEL MEMORY ● DRAIN FAULT TEST SELECTION STAND TILT SIT WAIT Question Test Info gain 0.521 ↗ APPLY STAND PAUSED 05:00.000 1× 4× MAX Known at cursor · 305 s fork MARK RECALL LIMITS Sodium drift Chloride stop 519 s Atrium drain stop 0.37 mmHg floor No ECG / SpO₂ / Temp Papers pending NONCLINICAL"
+      "finish": "Vigil",
+      "words": 40,
+      "domWords": 32,
+      "scales": [
+        "80",
+        "100",
+        "120",
+        "NOW",
+        "+35s",
+        "60",
+        "100",
+        "140"
+      ],
+      "controls": 12,
+      "text": "NIGHTINGALE · THEORIA BEDSIDE TWIN MASK BENCH NONCLINICAL VIGIL HR 61 bpm MAP 100 mmHg MAP Approx. forecast ARTERIAL · 100HZ Separate recording PAUSED 05:00.000 1× 4× MAX STAND Gain 0.521 APPLY CHART UNVEIL"
     },
     {
       "mode": "bed",
-      "projection": "1",
-      "words": 136,
-      "controls": 42,
-      "text": "NIGHTINGALE SANCTUM FORGE BEDSIDE TWIN MASK REGISTER RN CHASSIS VIGIL PULM. VEIN 258.1 mL ARTERIES 745.6 mL GLOMERULAR 36.5 mL INTERSTITIAL 2649.1 mL RIGHT ATRIUM 43.8 mL LEG VEINS 469.4 mL GP 19 / NOVEL 03 / FLAT 30 POOLS · 138 SEALS SOURCE LOG HEART RATE 61 bpm MEAN PRESSURE 100 mmHg 138 SEALS CLOSURE RECENTER Arterial · 100 Hz · mmHg Chart 05:00 1 APPARATUS 2 PHASE SPACE 3 ANATOMY BELIEF MODEL 64 PATHS · STAND APPROXIMATE Leg tissue water change · mL Stand pressure drop 0–30 s median 7.52 mmHg MODEL MEMORY ● DRAIN FAULT TEST SELECTION STAND TILT SIT WAIT Question Test Info gain 0.521 ↗ APPLY STAND PAUSED 05:00.000 1× 4× MAX Known at cursor · 305 s fork MARK RECALL LIMITS Sodium drift Chloride stop 519 s Atrium drain stop 0.37 mmHg floor No ECG / SpO₂ / Temp Papers pending NONCLINICAL"
-    },
-    {
-      "mode": "arena",
-      "projection": "3",
-      "words": 113,
-      "controls": 36,
-      "text": "NIGHTINGALE SANCTUM FORGE BEDSIDE TWIN MASK REGISTER RN CHASSIS VIGIL GP 19 / TWIN MASK · BASELINE SOURCE LOG MASK A 61 bpm 100 mmHg MASK B 61 bpm 100 mmHg MASKED · 1 BPM · 2 MMHG PRECISION COMPARE AGENT GYM RECENTER Arterial · 100 Hz · mmHg Chart 05:00 1 APPARATUS 2 PHASE SPACE 3 ANATOMY BELIEF MODEL BASELINE MASKED APPROXIMATE Two histories Apply to compare — UNVEIL STATE TEST SELECTION STAND TILT SIT WAIT Question Test Info gain 0.521 ↗ APPLY STAND NEAR MATCH · SYNTHETIC ● DRAIN FAULT PAUSED 05:00.000 1× 4× MAX GP 19 · paired histories MARK RECALL LIMITS Sodium drift Chloride stop 519 s Atrium drain stop 0.37 mmHg floor No ECG / SpO₂ / Temp Papers pending NONCLINICAL"
-    },
-    {
-      "mode": "arena",
-      "projection": "1",
-      "words": 113,
-      "controls": 36,
-      "text": "NIGHTINGALE SANCTUM FORGE BEDSIDE TWIN MASK REGISTER RN CHASSIS VIGIL GP 19 / TWIN MASK · BASELINE SOURCE LOG MASK A 61 bpm 100 mmHg MASK B 61 bpm 100 mmHg MASKED · 1 BPM · 2 MMHG PRECISION COMPARE AGENT GYM RECENTER Arterial · 100 Hz · mmHg Chart 05:00 1 APPARATUS 2 PHASE SPACE 3 ANATOMY BELIEF MODEL BASELINE MASKED APPROXIMATE Two histories Apply to compare — UNVEIL STATE TEST SELECTION STAND TILT SIT WAIT Question Test Info gain 0.521 ↗ APPLY STAND NEAR MATCH · SYNTHETIC ● DRAIN FAULT PAUSED 05:00.000 1× 4× MAX GP 19 · paired histories MARK RECALL LIMITS Sodium drift Chloride stop 519 s Atrium drain stop 0.37 mmHg floor No ECG / SpO₂ / Temp Papers pending NONCLINICAL"
-    },
-    {
-      "mode": "forge",
-      "projection": "3",
-      "words": 138,
-      "controls": 42,
-      "text": "NIGHTINGALE SANCTUM FORGE BEDSIDE TWIN MASK REGISTER RN CHASSIS VIGIL SYMPATHETIC 0.434 au LEFT VENTRICLE 103.2 mL GLOMERULAR 36.5 mL LEG INTERSTITIUM 2649.1 mL RIGHT ATRIUM 43.8 mL LEG VEINS 469.4 mL GP 19 / NOVEL 03 / FLAT SOURCE LOG HEART RATE 61 bpm MEAN PRESSURE 100 mmHg SLICE SYSTEMS SITES RECENTER Arterial · 100 Hz · mmHg Chart 05:00 1 APPARATUS 2 PHASE SPACE 3 ANATOMY BUILDER’S FORGE FREEZE · G MAIN · 4657e56b Live log ↗ BEELINK · CPU 34.7% RAM 10.1 / 27.2 GiB RYZEN · GPU 0% · 37°C 186 worktrees PRs / Frontier ↗ 13 SYSTEMS 138 HOLDS 38 ARROWS 229 TICKETS SPLIT-CORE CADENCE STUDY 10× CARDIAC / LUNG RENAL / METABOLIC INSPECT SCHEDULE PAUSED 05:00.000 1× 4× MAX Known at cursor · 305 s fork MARK RECALL LIMITS Sodium drift Chloride stop 519 s Atrium drain stop 0.37 mmHg floor No ECG / SpO₂ / Temp Papers pending NONCLINICAL"
-    },
-    {
-      "mode": "forge",
-      "projection": "1",
-      "words": 141,
-      "controls": 42,
-      "text": "NIGHTINGALE SANCTUM FORGE BEDSIDE TWIN MASK REGISTER RN CHASSIS VIGIL PULM. VEIN 258.1 mL ARTERIES 745.6 mL GLOMERULAR 36.5 mL INTERSTITIAL 2649.1 mL RIGHT ATRIUM 43.8 mL LEG VEINS 469.4 mL GP 19 / NOVEL 03 / FLAT 30 POOLS · 138 SEALS SOURCE LOG HEART RATE 61 bpm MEAN PRESSURE 100 mmHg SLICE SYSTEMS SITES RECENTER Arterial · 100 Hz · mmHg Chart 05:00 1 APPARATUS 2 PHASE SPACE 3 ANATOMY BUILDER’S FORGE FREEZE · G MAIN · 4657e56b Live log ↗ BEELINK · CPU 34.7% RAM 10.1 / 27.2 GiB RYZEN · GPU 0% · 37°C 186 worktrees PRs / Frontier ↗ 13 SYSTEMS 138 HOLDS 38 ARROWS 229 TICKETS SPLIT-CORE CADENCE STUDY 10× CARDIAC / LUNG RENAL / METABOLIC INSPECT SCHEDULE PAUSED 05:00.000 1× 4× MAX Known at cursor · 305 s fork MARK RECALL LIMITS Sodium drift Chloride stop 519 s Atrium drain stop 0.37 mmHg floor No ECG / SpO₂ / Temp Papers pending NONCLINICAL"
+      "finish": "Bone",
+      "words": 40,
+      "domWords": 32,
+      "scales": [
+        "80",
+        "100",
+        "120",
+        "NOW",
+        "+35s",
+        "60",
+        "100",
+        "140"
+      ],
+      "controls": 12,
+      "text": "NIGHTINGALE · THEORIA BEDSIDE TWIN MASK BENCH NONCLINICAL BONE HR 61 bpm MAP 100 mmHg MAP Approx. forecast ARTERIAL · 100HZ Separate recording PAUSED 05:00.000 1× 4× MAX STAND Gain 0.521 APPLY CHART UNVEIL"
     }
   ]
 }

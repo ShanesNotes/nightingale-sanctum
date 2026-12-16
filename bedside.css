@@ -1,0 +1,880 @@
+/* Same chassis, two sights. The control bay is bolted on only at the Bench. */
+.shell:not(.clinical) :is(#strip, #journey, #actions),
+.clinical :is(#upper, #viewOptions, #stageRight, #benchStrip, .selector, #bay, .cue, .tapeWrap, .footer) {
+  display: none;
+}
+.mast .latches {
+  gap: 24px;
+}
+.latches button {
+  grid-template-rows: auto;
+}
+.latches .stamp {
+  font: 600 11px var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--sub);
+}
+#benchTabs {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  z-index: 1;
+  margin: 0 2px;
+}
+#benchTabs .key {
+  flex: 1;
+  padding: 0 4px;
+  height: 31px;
+}
+.shell:not(.clinical) .bench {
+  grid-template-rows: auto minmax(0, 1fr);
+  row-gap: 7px;
+}
+.shell:not(.clinical) .scope {
+  grid-row: 1/3;
+}
+.shell:not(.clinical) #bay {
+  grid-column: 2;
+  grid-row: 2;
+}
+#files b {
+  color: var(--rec);
+}
+.file-browser {
+  display: grid;
+  grid-template-columns: minmax(190px, 29%) minmax(0, 1fr);
+  gap: 16px;
+  height: 100%;
+}
+.file-browser nav {
+  overflow: auto;
+}
+.file-browser button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px;
+  font: 12px var(--mono);
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid #cee3db21;
+}
+.file-browser button[aria-pressed='true'] {
+  background: #305353;
+  color: var(--rec);
+}
+.file-browser pre {
+  margin: 0;
+  white-space: pre;
+  overflow: auto;
+  font: 13px/1.65 var(--mono);
+  padding: 12px;
+  color: #dfedeb;
+}
+.clinical {
+  grid-template-rows: clamp(58px, 7vh, 78px) minmax(0, 1fr) clamp(82px, 10vh, 110px);
+  padding: 0 15px 15px;
+}
+.clinical .bench {
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: 11px;
+  gap: 10px;
+}
+.clinical.expanded .bench {
+  grid-template-columns: minmax(0, 1fr) clamp(352px, 27vw, 462px);
+}
+.clinical .glass {
+  grid-template-columns: 39% minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  background: radial-gradient(ellipse at 22% 48%, #112d32, #081b1e 45%, #061416 90%);
+}
+.clinical .glass:after {
+  z-index: 4;
+}
+.clinical #stage {
+  background: transparent;
+}
+.clinical #optics {
+  inset: 3% 0;
+  width: 100%;
+  height: 94%;
+}
+#strip {
+  margin: clamp(27px, 5vh, 60px) clamp(28px, 4vw, 85px) clamp(26px, 5vh, 60px) 0;
+  display: grid;
+  grid-template-rows: 26% minmax(0, 1fr) 31%;
+  min-width: 0;
+  gap: clamp(18px, 3.2vh, 45px);
+  --type: clamp(11px, 0.92vw, 15px);
+  container-type: inline-size;
+}
+#numbers {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+#numbers > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: 1.2cqw;
+  row-gap: 4px;
+}
+#numbers span {
+  grid-column: 1/-1;
+  color: var(--glass-sub);
+  font: 600 clamp(13px, 2.1cqw, 18px) var(--mono);
+  letter-spacing: 0.12em;
+}
+#numbers strong {
+  font: 500 clamp(44px, min(12.8cqw, 11vh), 125px) / 1 var(--mono);
+  letter-spacing: -0.04em;
+  color: var(--rec);
+}
+#numbers small {
+  color: var(--rec);
+  font: 500 clamp(12px, 2.2cqw, 18px) var(--mono);
+}
+.pressure,
+.reference {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  gap: 12px;
+}
+.plot-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #b4cdc7;
+  font: 500 var(--type) / 1.4 var(--mono);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+.plot-caption span + span {
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+#estimateLabel {
+  color: var(--model);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#estimateLabel:before {
+  content: '';
+  width: 34px;
+  border-top: 1px dashed currentColor;
+}
+#attention {
+  color: #efb956;
+}
+#strip canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  min-height: 0;
+}
+.reference {
+  padding-top: clamp(15px, 2.5vh, 32px);
+  border-top: 1px solid #72949444;
+}
+.reference span + span {
+  color: #94aba9;
+}
+.clinical .transport {
+  grid-template-columns: auto 1fr auto;
+  gap: clamp(12px, 2vw, 40px);
+  padding: 8px 26px;
+  position: relative;
+}
+.clinical .deck {
+  display: flex;
+  align-items: center;
+  gap: 1.5vw;
+}
+.clinical .deckTop {
+  display: grid;
+  gap: 6px;
+}
+.clinical .deckTop time {
+  font: 600 clamp(15px, 1.4vw, 21px) var(--mono);
+  letter-spacing: 0;
+}
+.clinical .deck .key,
+.clinical #actions .key,
+#course {
+  height: clamp(36px, 5.1vh, 48px);
+}
+.clinical .deck .key {
+  width: clamp(38px, 3.6vw, 63px);
+  padding: 0;
+}
+#journey,
+#question,
+#rewind {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.2vw, 26px);
+  min-width: 0;
+}
+#journey {
+  height: 78%;
+  border-inline: 1px solid var(--groove);
+  padding: 0 14px;
+}
+#choice {
+  position: relative;
+}
+#course {
+  gap: 12px;
+  min-width: 112px;
+  justify-content: space-between;
+}
+#gain,
+#ghost {
+  font: 500 clamp(11px, 0.92vw, 15px) / 1.4 var(--mono);
+  color: var(--sub);
+}
+#perform {
+  width: clamp(100px, 9vw, 148px);
+  margin: 0;
+}
+#choices {
+  position: absolute;
+  bottom: calc(100% + 16px);
+  left: 0;
+  z-index: 8;
+  min-width: 216px;
+  padding: 6px;
+}
+#choices button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 12px 10px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+#choices button:hover,
+#choices [aria-pressed='true'] {
+  background: var(--groove);
+}
+#choices span {
+  font: 12px var(--mono);
+  color: var(--sub);
+}
+#actions .key {
+  min-width: clamp(100px, 9vw, 152px);
+}
+#rewind {
+  flex: 1;
+}
+#cursor {
+  width: 100%;
+  min-width: 80px;
+  accent-color: var(--rec-enamel);
+}
+#back {
+  height: 40px;
+  padding: 0 10px;
+}
+#ghost {
+  white-space: nowrap;
+}
+#ghost:empty {
+  display: none;
+}
+#journey.both #gain {
+  display: none;
+}
+.clinical.paired .glass {
+  grid-template-columns: 1fr;
+  grid-template-rows: minmax(0, 1fr) 27%;
+}
+.paired #strip {
+  margin: 0;
+  grid-template-columns: 1.1fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  padding: 14px 3% 12px;
+  gap: 3%;
+  border-top: 1px solid #66868555;
+}
+.paired .reference {
+  padding: 0;
+  border: 0;
+}
+.paired #numbers {
+  display: none;
+}
+.paired .twin {
+  top: 5%;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.paired .twin strong {
+  color: var(--rec);
+}
+.paired .twin-stamp {
+  top: 5%;
+  font-weight: 400;
+  border: 0;
+  color: var(--glass-sub);
+  background: none;
+}
+.paired .twin-shutter {
+  top: 6%;
+  bottom: 4%;
+  overflow: auto;
+  border-color: #47706b;
+  background: #071a1c9c;
+}
+.paired #strip,
+.expanded #strip {
+  --type: 11px;
+}
+#slate {
+  padding: 0 12px 14px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+  animation: slideIn 0.22s cubic-bezier(0.14, 0.8, 0.24, 1);
+}
+@keyframes slideIn {
+  from {
+    transform: translateX(24px);
+    opacity: 0.3;
+  }
+}
+#slate header {
+  display: flex;
+  align-items: center;
+  padding: 14px 5px 16px;
+  gap: 14px;
+}
+#slate h2 {
+  font: 700 19px var(--cond);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  margin: 0;
+}
+#asof {
+  font: 600 14px var(--mono);
+  color: var(--rec-enamel);
+  margin-left: auto;
+}
+#stow {
+  min-width: 32px;
+  padding: 0 9px;
+}
+.slateBody {
+  min-width: 0;
+  overflow: auto;
+  color: var(--ivory);
+  background: linear-gradient(145deg, #0d2326, #071718);
+  border-radius: 6px;
+  padding: 18px 17px;
+  box-shadow:
+    inset 2px 4px 9px #000b,
+    0 1px var(--line),
+    0 0 0 1px var(--edge);
+  font: 500 15px/1.45 var(--sans);
+  --focus: #efb956;
+  overflow-wrap: anywhere;
+}
+.slateBody p {
+  margin: 6px 0;
+}
+.slateBody details {
+  margin-top: 8px;
+}
+.slateBody .empty a,
+.slateBody summary,
+.slateBody [data-amend],
+#cancelEdit {
+  color: var(--rec);
+  font: 600 13px var(--cond);
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  text-transform: uppercase;
+  padding: 5px 0;
+}
+.slateBody .empty {
+  color: var(--glass-sub);
+  padding: 10px 0;
+}
+#entryForm {
+  display: grid;
+  gap: 13px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #466162;
+}
+#entryForm .key {
+  flex: 1;
+}
+#entryForm :is(textarea, input, select) {
+  border: 1px solid #53706e;
+  background: #071718;
+  color: #edf4ef;
+  border-radius: 4px;
+  box-shadow: inset 1px 2px 5px #0008;
+  font: 500 14px/1.4 var(--sans);
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+}
+#entryForm :is(textarea, input)::placeholder {
+  color: #94aba9;
+}
+#entryForm textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+#entryForm label {
+  font: 600 12px var(--cond);
+  letter-spacing: 0.09em;
+  color: var(--glass-sub);
+  text-transform: uppercase;
+}
+#entryForm label :is(input, select) {
+  margin-top: 6px;
+  height: 38px;
+}
+#entryForm #care {
+  font: 13px var(--mono);
+}
+#entryForm .formRow,
+#vitalFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 111px;
+  gap: 10px;
+}
+#entryForm .formFoot {
+  display: flex;
+  gap: 16px;
+}
+#entryForm #write {
+  margin-left: auto;
+  flex: 0 1 auto;
+}
+#refusal {
+  font-size: 14px;
+  color: var(--fault);
+}
+#refusal:empty {
+  display: none;
+}
+.entry {
+  padding: 14px 0 11px;
+  border-bottom: 1px solid #45636369;
+}
+.entry p,
+.review-note {
+  white-space: pre-wrap;
+}
+.entryTop,
+.arrival {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.entryTop b {
+  font: 600 14px var(--cond);
+  color: var(--glass-sub);
+}
+.byline {
+  color: var(--glass-sub);
+  font-size: 14px;
+}
+.when,
+.arrival {
+  font: 11px/1.7 var(--mono);
+  color: #b6cdca;
+  letter-spacing: -0.01em;
+}
+#monitor,
+.method {
+  border-top: 1px solid #45636369;
+  padding-top: 9px;
+}
+.arrival {
+  font-size: 13px;
+  color: var(--rec);
+  padding: 3px 0;
+}
+.revealed [data-amend] {
+  display: none;
+}
+.track h3 {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  align-items: baseline;
+  font: 700 16px var(--cond);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 14px;
+}
+.track h3 small {
+  font: 400 12px var(--mono);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--glass-sub);
+}
+.track {
+  padding: 4px 0 17px;
+}
+.track + .track {
+  border-top: 1px solid #50727088;
+  padding-top: 17px;
+}
+.track p {
+  color: #cededc;
+  font-size: 15px;
+}
+.track.truth h3,
+.track.truth b {
+  color: var(--rec);
+}
+.track.known h3,
+.track.known b {
+  color: var(--model);
+}
+.track.known {
+  border-top-style: dashed;
+}
+.track .pair {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  color: #abc5c4;
+  font-size: 14px;
+}
+.track .pair b {
+  display: block;
+  font: 500 clamp(14px, 1.18vw, 21px) var(--mono);
+  white-space: nowrap;
+  margin-top: 5px;
+}
+.method p {
+  font-size: 14px;
+  color: var(--glass-sub);
+}
+@media (max-width: 1250px) {
+  .clinical .deck {
+    display: grid;
+    gap: 4px;
+  }
+  .clinical .deckTop {
+    display: flex;
+  }
+  .clinical .deck .key {
+    width: 46px;
+  }
+  .clinical #journey.both #ghost {
+    display: none;
+  }
+  .clinical .transport {
+    padding: 6px 14px;
+    gap: 12px;
+  }
+  .clinical .deck .key {
+    height: 33px;
+  }
+  #strip {
+    margin-right: 26px;
+  }
+  .expanded #estimateLabel:before,
+  .paired #estimateLabel:before {
+    display: none;
+  }
+}
+@media (max-width: 950px) {
+  .clinical {
+    grid-template-rows: auto auto auto auto;
+    padding: 0 10px 13px;
+  }
+  .clinical .transport {
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto;
+    align-items: center;
+  }
+  #question {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #gain {
+    order: 2;
+    width: 100%;
+    text-align: center;
+  }
+  #journey {
+    border: 0;
+    padding: 0;
+    height: auto;
+  }
+  #journey.both {
+    flex-direction: column;
+  }
+  #journey.both #rewind {
+    width: 100%;
+  }
+  #actions {
+    flex-direction: column;
+  }
+  .clinical #actions .key {
+    height: 32px;
+    width: 100px;
+  }
+  #strip {
+    margin: 30px 24px 24px 0;
+  }
+  #slate {
+    margin-top: 10px;
+    max-height: 70dvh;
+  }
+  #benchTabs {
+    grid-row: 4;
+    grid-column: 1;
+    margin-top: 10px;
+  }
+  .shell:not(.clinical) .scope {
+    grid-row: 2;
+  }
+  .shell:not(.clinical) #bay {
+    grid-column: 1;
+    grid-row: 5;
+  }
+  .clinical .scope {
+    height: clamp(475px, 70dvh, 720px);
+  }
+}
+@media (max-width: 720px) {
+  .clinical .mast,
+  .mast {
+    padding: 12px 16px 8px;
+    gap: 8px;
+  }
+  .latches .stamp {
+    font-size: 10px;
+  }
+  .mast .latches {
+    gap: 5px;
+  }
+  .clinical .deck {
+    display: flex;
+    justify-content: space-between;
+    grid-column: 1/-1;
+  }
+  .clinical .deckTop {
+    gap: 4px;
+    display: grid;
+  }
+  .clinical .transport {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 12px;
+  }
+  #question {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  #course,
+  #perform {
+    min-width: 0;
+    width: 100%;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    height: 35px;
+    min-height: 32px;
+    padding: 0 7px;
+    gap: 4px;
+  }
+  #gain {
+    grid-column: 1/-1;
+  }
+  #journey.both #rewind {
+    gap: 8px;
+  }
+  #actions {
+    flex-direction: row;
+  }
+  #actions .key svg {
+    display: none;
+  }
+  .clinical #actions .key {
+    width: auto;
+    min-width: 0;
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  .clinical .glass {
+    grid-template-columns: 42% 58%;
+  }
+  .clinical #stage {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .clinical #strip {
+    display: contents;
+  }
+  .clinical .glass {
+    grid-template-rows: 47% 29% 24%;
+  }
+  #numbers {
+    flex-direction: column;
+    gap: 14px;
+    justify-content: center;
+    align-items: flex-start;
+    padding-left: 10%;
+    grid-row: 1;
+    grid-column: 2;
+  }
+  #numbers > div {
+    row-gap: 0;
+  }
+  #numbers strong {
+    font-size: clamp(39px, 7dvh, 66px);
+  }
+  #numbers small {
+    font-size: 13px;
+  }
+  #numbers span {
+    font-size: 12px;
+  }
+  .pressure,
+  .reference {
+    margin: 0 14px;
+    padding: 6px 0;
+    gap: 6px;
+    grid-column: 1/-1;
+    --type: 11px;
+  }
+  .reference {
+    padding: 9px 0 12px;
+  }
+  #estimateLabel:before {
+    display: none;
+  }
+  .clinical.paired .glass {
+    grid-template-columns: 1fr;
+    grid-template-rows: 55% 25% 20%;
+  }
+  .paired .twin strong {
+    font-size: 16px;
+  }
+  .paired .twin {
+    top: 4%;
+    min-width: 0;
+  }
+  .paired .twin-stamp {
+    display: none;
+  }
+  .paired .twin-shutter {
+    width: 100%;
+    max-width: none;
+    top: auto;
+    bottom: 0;
+    height: 70px;
+  }
+  .paired .diff-list,
+  .paired .diff-history {
+    display: none;
+  }
+  .file-browser {
+    display: block;
+  }
+  .file-browser nav {
+    max-height: 150px;
+  }
+}
+@media (max-width: 480px) {
+  .logo .submark {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  .logo .bars {
+    display: none;
+  }
+  .logo {
+    gap: 4px;
+  }
+  .logo strong {
+    font-size: 15px;
+  }
+  .latches button {
+    padding: 0;
+  }
+  .latches .stamp {
+    font-size: 9px;
+    letter-spacing: 0.02em;
+  }
+  .mast .latches {
+    gap: 6px;
+  }
+  .clinical .deck .key {
+    width: 41px;
+  }
+  .clinical .deckTop time {
+    font-size: 16px;
+  }
+  .clinical .deckTop .caps {
+    font-size: 11px;
+  }
+  .clinical .scope {
+    height: clamp(485px, 66dvh, 645px);
+  }
+  .clinical .transport {
+    padding: 10px;
+    gap: 10px;
+  }
+  #attention {
+    font-size: 10px;
+  }
+  #numbers strong {
+    font-size: clamp(42px, 6dvh, 53px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #slate {
+    animation: none;
+  }
+}
+#courseState {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#currentAction {
+  font: 700 15px var(--cond);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--rec-enamel);
+}
+#duration {
+  font: 500 13px var(--mono);
+  color: var(--sub);
+}
+@media (max-width: 720px) {
+  #courseState {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  #duration {
+    font-size: 11px;
+  }
+  #ghost {
+    display: none;
+  }
+  .clinical #actions .key {
+    padding: 0 7px;
+  }
+}
