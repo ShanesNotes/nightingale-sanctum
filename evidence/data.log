@@ -1,3 +1,4 @@
+job: slot 1 of 2, fuse 10G a job and 16G for all jobs
 test_actual_pilot_branches_and_hidden_histories (test_captures.Recordings.test_actual_pilot_branches_and_hidden_histories) ... ok
 test_conservation_in_projected_channels (test_captures.Recordings.test_conservation_in_projected_channels) ... ok
 test_incident_stops_at_last_accepted_step (test_captures.Recordings.test_incident_stops_at_last_accepted_step) ... ok
@@ -16,11 +17,13 @@ test_late_and_not_yet_available_monitor_messages (test_chart.Chart.test_late_and
 test_rewind_cannot_count_or_read_a_future_amendment (test_chart.Chart.test_rewind_cannot_count_or_read_a_future_amendment) ... ok
 test_simultaneous_amendments_accept_only_one_successor (test_chart.Chart.test_simultaneous_amendments_accept_only_one_successor) ... ok
 test_vital_fields_idempotence_and_stale_writes (test_chart.Chart.test_vital_fields_idempotence_and_stale_writes) ... ok
+test_bench_to_bedside_spectator_honesty (test_wire.Sight.test_bench_to_bedside_spectator_honesty) ... ok
 test_chart_and_files_have_one_cursor (test_wire.Sight.test_chart_and_files_have_one_cursor) ... ok
 test_clock_fails_closed_and_tick_remains_causal (test_wire.Sight.test_clock_fails_closed_and_tick_remains_causal) ... ok
 test_late_readings_do_not_arrive_on_the_wire_early (test_wire.Sight.test_late_readings_do_not_arrive_on_the_wire_early) ... ok
 test_privileged_sight_freezes_chart_even_after_reveiling (test_wire.Sight.test_privileged_sight_freezes_chart_even_after_reveiling) ... ok
 test_read_only_agent_shares_notes_without_inheriting_bench (test_wire.Sight.test_read_only_agent_shares_notes_without_inheriting_bench) ... ok
+test_session_reset_returns_fresh_veiled_editable_session (test_wire.Sight.test_session_reset_returns_fresh_veiled_editable_session) ... ok
 test_unveil_is_explicit_and_revocable_per_session (test_wire.Sight.test_unveil_is_explicit_and_revocable_per_session) ... ok
 test_veil_is_an_allowlist_on_the_wire (test_wire.Sight.test_veil_is_an_allowlist_on_the_wire) ... ok
 test_all_paths_start_at_the_observation_and_share_the_prefix (test_forecast.PressureHorizon.test_all_paths_start_at_the_observation_and_share_the_prefix) ... ok
@@ -28,6 +31,7 @@ test_cold_forecast_uses_only_training_lenses (test_forecast.PressureHorizon.test
 test_departure_on_the_recorded_trace_at_display_precision (test_forecast.PressureHorizon.test_departure_on_the_recorded_trace_at_display_precision) ... ok
 
 ----------------------------------------------------------------------
-Ran 28 tests in 15.635s
+Ran 30 tests in 16.015s
 
 OK
+job: exit 0 after 17 s; oom_kill 0

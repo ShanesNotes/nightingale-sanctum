@@ -305,6 +305,10 @@ class Handler(BaseHTTPRequestHandler):
                 if post or token or not path.startswith("/api/bedside/") or reader not in readers:
                     raise PermissionError
                 session = readers[reader]
+            if post and path == "/api/session/reset":
+                token, session = secrets.token_urlsafe(32), Session()
+                sessions[token] = readers[session.reader] = session
+                return encode({"id": token, "reader": session.reader, "spectator": session.spectator})
             if post and path == "/api/session":
                 if session is None:
                     token, session = secrets.token_urlsafe(32), Session()

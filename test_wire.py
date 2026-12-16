@@ -237,3 +237,72 @@ class Sight(unittest.TestCase):
         self.request("POST", path + "/chart?as_of=300", note, expected=403, **read)
         self.post("/api/session")
         self.get("/api/unveil/novel_03", expected=403)
+
+    def test_bench_to_bedside_spectator_honesty(self):
+        path = "/api/bedside/novel_03"
+        note = {
+            "kind": "note",
+            "author": "synthetic-nurse",
+            "care": None,
+            "content": {"text": "Before bench"},
+            "writeId": "before-bench",
+        }
+        initial = self.post("/api/session")
+        self.assertFalse(initial["spectator"])
+        self.post(path + "/chart?as_of=305", note)
+        self.post("/api/session/bench")
+        returned = self.post("/api/session")
+        self.assertEqual(returned["id"], self.session)
+        self.assertEqual(returned["reader"], initial["reader"])
+        self.assertTrue(returned["spectator"])
+        self.get("/api/unveil/novel_03", expected=403)
+        self.post(path + "/chart?as_of=310", dict(note, writeId="after-bench"), expected=403)
+        self.assertEqual(self.post("/api/session/unveil"), {"sight": "unveil"})
+        self.post(path + "/chart?as_of=312", dict(note, writeId="after-unveil"), expected=403)
+        replay = self.get("/api/unveil/novel_03")
+        self.assertEqual(len(replay["pools"]), 30)
+        body = self.get(path + "?as_of=310")
+        self.assertEqual(len(body["chart"]["entries"]), 1)
+
+    def test_session_reset_returns_fresh_veiled_editable_session(self):
+        path = "/api/bedside/novel_03"
+        note = {
+            "kind": "note",
+            "author": "synthetic-nurse",
+            "care": None,
+            "content": {"text": "Spoiled encounter"},
+            "writeId": "spoiled",
+        }
+        old = self.post("/api/session")
+        self.post(path + "/chart?as_of=305", note)
+        self.post("/api/session/bench")
+        self.post(path + "/chart?as_of=310", dict(note, writeId="blocked"), expected=403)
+        self.get("/api/session/reset", expected=404)
+        self.post("/api/session/reset", Origin="https://other.example", expected=403)
+        self.request("POST", "/api/session/reset", expected=403, **{"X-Reader": old["reader"]})
+        fresh = self.post("/api/session/reset")
+        self.assertNotEqual(fresh["id"], old["id"])
+        self.assertNotEqual(fresh["reader"], old["reader"])
+        self.assertFalse(fresh["spectator"])
+        for privileged in (
+            "/api/unveil/novel_03",
+            "/api/belief",
+            "/api/index",
+            "/api/live",
+            "/api/tickets",
+            "/api/structure",
+        ):
+            self.request("GET", privileged, session=fresh["id"], expected=403)
+        clean = self.request("GET", path + "?as_of=310", session=fresh["id"])
+        self.assertEqual(clean["chart"]["entries"], [])
+        self.assertNotIn("Spoiled encounter", json.dumps(self.request("GET", path + "/tree?as_of=310", session=fresh["id"])))
+        self.request("POST", path + "/chart?as_of=305", dict(note, writeId="fresh-write"), session=fresh["id"])
+        after = self.request("GET", path + "?as_of=310", session=fresh["id"])
+        self.assertEqual(len(after["chart"]["entries"]), 1)
+        self.post(path + "/chart?as_of=311", dict(note, writeId="still-blocked"), expected=403)
+        anonymous_reset = self.request("POST", "/api/session/reset")
+        self.assertNotEqual(anonymous_reset["id"], fresh["id"])
+        self.assertFalse(anonymous_reset["spectator"])
+        stale_reset = self.request("POST", "/api/session/reset", session="stale-token")
+        self.assertNotEqual(stale_reset["id"], anonymous_reset["id"])
+        self.assertFalse(stale_reset["spectator"])

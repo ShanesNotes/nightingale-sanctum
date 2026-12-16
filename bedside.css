@@ -42,32 +42,65 @@
 }
 .file-browser {
   display: grid;
-  grid-template-columns: minmax(190px, 29%) minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: minmax(210px, 29%) minmax(0, 1fr);
+  gap: 0;
   height: 100%;
+  min-height: 0;
 }
 .file-browser nav {
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px 8px;
+  border-right: 1px solid #355452;
+  background: #081315;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 .file-browser button {
+  flex: 0 0 auto;
   display: block;
   width: 100%;
+  min-height: 32px;
   text-align: left;
-  padding: 8px;
-  font: 12px var(--mono);
+  padding: 7px 10px;
+  border-radius: 4px;
+  font: 12px/1.35 var(--mono);
+  color: #cfe0dc;
   overflow-wrap: anywhere;
-  border-bottom: 1px solid #cee3db21;
+  border-bottom: 1px solid #cee3db1a;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+.file-browser nav button:first-child {
+  margin-bottom: 6px;
+  border: 1px solid #486865;
+  background: #102426;
+  color: var(--ivory);
+  font-weight: 600;
+}
+.file-browser button:hover:not(:disabled),
+.file-browser button:focus-visible {
+  background: #173031;
+  color: #edf5f2;
 }
 .file-browser button[aria-pressed='true'] {
-  background: #305353;
+  background: #224445;
   color: var(--rec);
+  border-bottom-color: transparent;
 }
 .file-browser pre {
   margin: 0;
   white-space: pre;
   overflow: auto;
+  min-width: 0;
+  min-height: 0;
   font: 13px/1.65 var(--mono);
-  padding: 12px;
+  padding: 16px 20px;
   color: #dfedeb;
 }
 .clinical {
@@ -83,20 +116,21 @@
   grid-template-columns: minmax(0, 1fr) clamp(352px, 27vw, 462px);
 }
 .clinical .glass {
-  grid-template-columns: 39% minmax(0, 1fr);
+  grid-template-columns: minmax(270px, 41%) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-  background: radial-gradient(ellipse at 22% 48%, #112d32, #081b1e 45%, #061416 90%);
+  background: radial-gradient(ellipse at 21.5% 50%, #112d32, #081b1e 45%, #061416 90%);
 }
 .clinical .glass:after {
   z-index: 4;
 }
 .clinical #stage {
   background: transparent;
+  margin-left: clamp(14px, 1.5vw, 32px);
 }
 .clinical #optics {
-  inset: 3% 0;
+  inset: 0;
   width: 100%;
-  height: 94%;
+  height: 100%;
 }
 #strip {
   margin: clamp(27px, 5vh, 60px) clamp(28px, 4vw, 85px) clamp(26px, 5vh, 60px) 0;
@@ -293,10 +327,17 @@
 .clinical.paired .glass {
   grid-template-columns: 1fr;
   grid-template-rows: minmax(0, 1fr) 27%;
+  background:
+    radial-gradient(ellipse 32% 46% at 26% 37%, #112d32d8, transparent 74%),
+    radial-gradient(ellipse 32% 46% at 74% 37%, #112d32d8, transparent 74%),
+    radial-gradient(ellipse at 50% 42%, #0a2023, #07181b 55%, #061416 92%);
+}
+.clinical.paired #stage {
+  margin-left: 0;
 }
 .paired #strip {
   margin: 0;
-  grid-template-columns: 1.1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   padding: 14px 3% 12px;
   gap: 3%;
@@ -305,6 +346,29 @@
 .paired .reference {
   padding: 0;
   border: 0;
+}
+.paired .reference .plot-caption span + span {
+  color: var(--model);
+}
+.paired .reference:not(.departed) .plot-caption span + span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.paired .reference:not(.departed) .plot-caption span + span:before {
+  content: '';
+  width: 34px;
+  border-top: 1px dashed currentColor;
+}
+.paired .reference .plot-caption span + span:empty {
+  display: none;
+}
+.paired .reference.departed .plot-caption span + span,
+.reference.departed .plot-caption span + span,
+.paired .reference .plot-caption .departed,
+.reference .plot-caption .departed,
+#otherAttention {
+  color: #efb956;
 }
 .paired #numbers {
   display: none;
@@ -407,6 +471,53 @@
 .slateBody .empty {
   color: var(--glass-sub);
   padding: 10px 0;
+}
+.slate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #45636369;
+}
+.slateBody .empty + .slate-actions {
+  margin-top: 0;
+  padding-top: 0;
+  padding-bottom: 12px;
+  border-top: 0;
+  border-bottom: 1px solid #45636369;
+}
+.slateBody .empty .slate-actions {
+  margin-top: 8px;
+  padding-top: 0;
+  border-top: 0;
+}
+.slateBody [data-action] {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 5px 8px;
+  margin-left: -8px;
+  margin-right: 4px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--rec);
+  font: 600 13px/1 var(--cond);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
+}
+.slateBody [data-action]:hover:not(:disabled),
+.slateBody [data-action]:focus-visible {
+  border-color: #4e6966;
+  background: #0d2528;
+  color: #b4f5e5;
 }
 #entryForm {
   display: grid;
@@ -591,7 +702,8 @@
     margin-right: 26px;
   }
   .expanded #estimateLabel:before,
-  .paired #estimateLabel:before {
+  .paired #estimateLabel:before,
+  .paired .reference:not(.departed) .plot-caption span + span:before {
     display: none;
   }
 }
@@ -717,16 +829,16 @@
   }
   .clinical .glass {
     grid-template-columns: 42% 58%;
+    grid-template-rows: 47% 29% 24%;
+    background: radial-gradient(ellipse at 21% 24%, #112d32, #081b1e 45%, #061416 90%);
   }
   .clinical #stage {
     grid-row: 1;
     grid-column: 1;
+    margin-left: 0;
   }
   .clinical #strip {
     display: contents;
-  }
-  .clinical .glass {
-    grid-template-rows: 47% 29% 24%;
   }
   #numbers {
     flex-direction: column;
@@ -760,12 +872,17 @@
   .reference {
     padding: 9px 0 12px;
   }
-  #estimateLabel:before {
+  #estimateLabel:before,
+  .paired .reference:not(.departed) .plot-caption span + span:before {
     display: none;
   }
   .clinical.paired .glass {
     grid-template-columns: 1fr;
     grid-template-rows: 55% 25% 20%;
+    background:
+      radial-gradient(ellipse 36% 36% at 26% 28%, #112d32d8, transparent 74%),
+      radial-gradient(ellipse 36% 36% at 74% 28%, #112d32d8, transparent 74%),
+      radial-gradient(ellipse at 50% 35%, #0a2023, #07181b 55%, #061416 92%);
   }
   .paired .twin strong {
     font-size: 16px;
@@ -789,10 +906,17 @@
     display: none;
   }
   .file-browser {
-    display: block;
+    display: flex;
+    flex-direction: column;
   }
   .file-browser nav {
-    max-height: 150px;
+    max-height: 180px;
+    flex: 0 0 auto;
+    border-right: 0;
+    border-bottom: 1px solid #355452;
+  }
+  .file-browser pre {
+    flex: 1 1 auto;
   }
 }
 @media (max-width: 480px) {
@@ -846,6 +970,10 @@
 @media (prefers-reduced-motion: reduce) {
   #slate {
     animation: none;
+  }
+  .file-browser button,
+  .slateBody [data-action] {
+    transition: none;
   }
 }
 #courseState {

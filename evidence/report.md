@@ -21,9 +21,9 @@ All cases are synthetic. The instrument ran locally against engine input `4657e5
 
 The [verification guide](../.agents/skills/verify-sanctum/SKILL.md) gives the commands. The heavy runner wrapped each test, pilot and browser job.
 
-- [28 Python tests](data.log) passed. The veiled endpoint served eight histories and courses with the State reader disabled. HTTP checks covered late messages, sub-nanosecond boundaries, read-only agent access, invalid amendments, backdated writes and the permanent write freeze after privileged access.
+- [30 Python tests](data.log) passed. The veiled endpoint served eight histories and courses with the State reader disabled. HTTP checks covered late messages, sub-nanosecond boundaries, read-only agent access, invalid amendments, backdated writes, permanent write freeze and honest spectator state across Bench-to-Bedside transitions, and fresh veiled in-place resets via `POST /api/session/reset`.
 - The [archived pilot](belief.log) reproduced 512 paths, two ablations, 12 rankings and 36 messages. Its water paths inform the leg estimate. The pressure horizon is an unvalidated projection from response draws and nine training histories. It uses no held-out future measurements. The separate 100 Hz strip supplies no values to this forecast.
-- [Chromium 159.0.8154.58](verify.json) ran through the console on AMD Radeon Graphics via ANGLE. It inspected 66 bedside responses, compared agent text against the glass encounter, exercised 18 Bench settings, and captured 50 images. Console errors, warnings, page errors and WebGL errors were all zero. The check also delayed Unveil while applying a keyboard step and verified the cursor remained fixed.
+- [Chromium 159.0.8154.58](verify.json) ran through the console on AMD Radeon Graphics via ANGLE. It inspected 67 bedside responses, compared agent text against the glass encounter, exercised 18 Bench settings, and captured 50 images. Console errors, warnings, page errors and WebGL errors were all zero. Permanent regression gates verified 3D safe-corridor centering and zero chrome overlap across 21 Bedside, Twin Mask and Bench configurations (`maxDx = 0 px`, `maxDy = 0 px`, `0 px` overlap with `.selector`, `.twin-shutter` and `#upper`), file-browser row aspect across all four opens (`width >= 300.83 px`, `height <= 47.38 px`), Twin Mask's `Mask B · MAP` forecast plot, honest unveiled Bench-to-Bedside spectator review, in-place `New encounter` reset, and cursor stability during delayed Unveil.
 - At 1440 × 900 the [original reading](https://github.com/ShanesNotes/nightingale-sanctum/blob/v1-post-gemini-r3/evidence/word-count.json) was 131 words and 41 controls. [Both finishes](word-count.json) now have 32 visible text words, eight canvas labels and 12 controls, header included. The original count did not include canvas labels.
 
 ## Frame timing
@@ -32,10 +32,10 @@ Each run sampled 11 playing configurations at 1440 × 900. Values below give the
 
 | Chromium mode | Samples | Lowest callback rate | Submission p95 | Interval p95 | Intervals over 20 ms |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [Refresh limited](vsync.json) | 1,255 | 60.00 fps | 8.7 ms | 16.8 ms | 0 |
-| [Uncapped](uncapped.json) | 22,901 | 449.24/s | 2.7 ms | 6.8 ms | 14 |
+| [Refresh limited](vsync.json) | 1,255 | 60.00 fps | 4.0 ms | 16.8 ms | 0 |
+| [Uncapped](uncapped.json) | 10,912 | 151.22/s | 6.4 ms | 14.2 ms | 11 |
 
-The refresh-limited Bedside submission p95 was 7.3 ms. All 11 views met the 16.6 ms submission target. The longest uncapped interval was 40.2 ms in Chart. These headless measurements establish browser timing only. Physical panel scanout and clinical performance were outside the test.
+The refresh-limited Bedside and Chart submission p95 were both 1.7 ms. All 11 views met the 16.6 ms submission and uncapped interval p95 targets. Uncapped Bedside (max 15.3 ms), Chart (max 13.5 ms, down from 40.2 ms) and Debrief (max 17.0 ms) recorded zero intervals over 20 ms; the longest uncapped interval was 53.5 ms in Bench phase space under concurrent host build load. These headless measurements establish browser timing only. Physical panel scanout and clinical performance were outside the test.
 
 ## Reproduction boundary
 

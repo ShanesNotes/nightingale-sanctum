@@ -405,16 +405,20 @@ export function cadence(canvas, ratio, t) {
 }
 
 export function outside(obs, forecast) {
-  if (!forecast || !Number.isFinite(obs.map.at(-1))) return false;
+  if (!forecast || !obs?.map || !Number.isFinite(obs.map.at(-1))) return false;
   const j = forecast.times.indexOf(obs.t.at(-1));
   const last = Math.round(obs.map.at(-1));
   return j >= 0 && (last < Math.round(forecast.q05[j]) || last > Math.round(forecast.q95[j]));
 }
 
-export function horizon(canvas, s) {
+export function horizon(canvas, s, alt = null) {
   const [c, w, h] = context(canvas);
   if (!w || !h) return;
-  const { observations: obs, belief } = s.data;
+  const data = alt ? alt.data : s.data;
+  const departure = alt ? alt.departure : s.departure;
+  const ghost = alt ? alt.ghost : s.ghost;
+  if (!data?.observations?.t || !data.observations.map) return;
+  const { observations: obs, belief } = data;
   const f = belief?.forecast;
   const time = s.t;
   const margin = 38,
@@ -479,16 +483,15 @@ export function horizon(canvas, s) {
     for (const bound of [f.q05, f.q95]) curve(f.times, bound, time - past, end, '#b8d8eb99', 1, [4, 5]);
     curve(f.times, f.median, time, end, '#b8d8ebef', 1.65, [6, 5]);
   }
-  if (s.ghost && (s.t < s.ghost.until || s.alternate)) {
-    const g = s.ghost;
-    curve(g.t, g.map, time - past, Math.min(g.until, time + future), '#f0e8d4bb', 1.65, [1, 4]);
+  if (s.unveil && ghost && (time < ghost.until || s.alternate)) {
+    curve(ghost.t, ghost.map, time - past, Math.min(ghost.until, time + future), '#f0e8d4bb', 1.65, [1, 4]);
   }
   line(c, x(time), top - 6, x(time), bottom + 6, '#83b8bb88');
   curve(obs.t, obs.map, time - past, time, '#79e1c9', 2);
   const v = obs.map.at(-1);
   if (Number.isFinite(v)) {
     const u = x(obs.t.at(-1));
-    if (s.departure) {
+    if (departure) {
       c.beginPath();
       c.arc(u, y(v), 8, 0, Math.PI * 2);
       c.lineWidth = 2;

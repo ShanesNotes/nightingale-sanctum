@@ -112,11 +112,19 @@ function review(s) {
     </details>`;
 }
 
-export function slate(s, { write, pause, refresh, resize }) {
+const actions =
+  '<div class="slate-actions"><button type="button" data-action="files">Encounter files ↗</button><button type="button" data-action="reset">New encounter</button></div>';
+
+export function slate(s, { write, pause, refresh, resize, files, reset }) {
   let active = '',
     kind = 'note',
     amendment,
-    prior = '',
+    lastAsOf = '',
+    lastNotesKey = '',
+    lastStatement = '',
+    lastArrivalsKey = '',
+    lastReviewKey = '',
+    lastReviewHtml = '',
     sending = false;
   const locked = () => s.unveil || s.spectator;
   const panel = $('slate');
@@ -182,36 +190,88 @@ export function slate(s, { write, pause, refresh, resize }) {
   function update(force = false) {
     if (!active) return;
     const { chart, observations } = s.data;
-    $('asof').textContent = clock(s.t);
-    const key = [
-      Math.floor(s.t),
-      s.action,
-      chart.now < (amendment?.charted ?? 0),
-      ...chart.entries.map((v) => v.entry + v.number),
-    ].join('|');
-    if (!force && prior === key) return;
-    prior = key;
+    const nowText = clock(s.t);
+    if (nowText !== lastAsOf) {
+      $('asof').textContent = nowText;
+      lastAsOf = nowText;
+    }
     if (active === 'review') {
-      const expanded = panel.querySelector('details')?.open;
-      $('review').innerHTML = review(s);
-      if (expanded) panel.querySelector('details').open = true;
+      const n = observations.t.length;
+      const reviewKey = [
+        Math.floor(s.t),
+        s.clip?.key ?? '',
+        s.action,
+        s.alternate ? 1 : 0,
+        s.spectator ? 1 : 0,
+        s.decision ? s.decision.at + ':' + s.decision.name : '',
+        s.data.belief ? 1 : 0,
+        n,
+        n ? observations.t[n - 1] : '',
+        ...chart.entries.map((v) => v.entry + ':' + v.number),
+      ].join('|');
+      if (!force && reviewKey === lastReviewKey) return;
+      lastReviewKey = reviewKey;
+      const html = review(s);
+      if (html !== lastReviewHtml) {
+        lastReviewHtml = html;
+        const expanded = panel.querySelector('#review details')?.open;
+        $('review').innerHTML = html;
+        if (expanded) panel.querySelector('#review details').open = true;
+      }
       return;
     }
     if (amendment && !chart.entries.some((v) => v.entry === amendment.entry && v.number === amendment.number))
       clear();
-    $('notes').innerHTML = entries(chart, !locked());
+    const notesKey =
+      (locked() ? '1' : '0') +
+      '|' +
+      chart.entries.map((v) => v.entry + ':' + v.number + ':' + v.earlier.length).join('|');
+    if (notesKey !== lastNotesKey) {
+      lastNotesKey = notesKey;
+      $('notes').innerHTML = entries(chart, !locked());
+    }
     const statement = chart.statements.at(-1);
-    $('statement').textContent = statement
+    const statementText = statement
       ? 'Monitor connected at ' + when(statement.at) + ' · HR / MAP'
       : 'Awaiting monitor';
+    if (statementText !== lastStatement) {
+      lastStatement = statementText;
+      $('statement').textContent = statementText;
+    }
     const n = observations.t.length;
-    $('arrivals').innerHTML = Array.from({ length: Math.min(n, 10) }, (_, j) => {
-      const i = n - 1 - j;
-      return `<div class="arrival"><time>${clock(observations.t[i], false)}</time><span>${fixed(observations.hr[i], 0)} bpm</span><span>${fixed(observations.map[i], 1)} mmHg</span></div>`;
-    }).join('');
+    const lastObsT = n ? observations.t[n - 1] : -1;
+    const arrivalsKey =
+      n + '|' + lastObsT + '|' + (n ? observations.hr[n - 1] + '|' + observations.map[n - 1] : '');
+    if (arrivalsKey !== lastArrivalsKey) {
+      lastArrivalsKey = arrivalsKey;
+      const box = $('arrivals');
+      const count = Math.min(n, 10);
+      while (box.children.length > count) box.lastElementChild.remove();
+      while (box.children.length < count) {
+        const row = document.createElement('div');
+        row.className = 'arrival';
+        row.append(
+          document.createElement('time'),
+          document.createElement('span'),
+          document.createElement('span'),
+        );
+        box.append(row);
+      }
+      for (let j = 0; j < count; j++) {
+        const i = n - 1 - j;
+        const row = box.children[j];
+        const tText = clock(observations.t[i], false);
+        const hrText = fixed(observations.hr[i], 0) + ' bpm';
+        const mapText = fixed(observations.map[i], 1) + ' mmHg';
+        if (row.children[0].textContent !== tText) row.children[0].textContent = tText;
+        if (row.children[1].textContent !== hrText) row.children[1].textContent = hrText;
+        if (row.children[2].textContent !== mapText) row.children[2].textContent = mapText;
+      }
+    }
   }
   function open(next) {
     active = next;
+    lastAsOf = lastNotesKey = lastStatement = lastArrivalsKey = lastReviewKey = lastReviewHtml = '';
     $('shell').classList.toggle('expanded', !!next);
     $('chart').setAttribute('aria-expanded', next === 'chart');
     $('reveal').querySelector('span').textContent = s.unveil ? 'Debrief' : 'Unveil';
@@ -224,9 +284,9 @@ export function slate(s, { write, pause, refresh, resize }) {
         <button class="key" id="stow" aria-label="Close slate"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button></header>
         <div class="slateBody">${
           chart
-            ? `${locked() ? '<p class="empty">Original encounter · read only<br><a href="/" target="_blank" rel="noopener">New encounter ↗</a></p>' : form(s.data.chart)}
+            ? `${locked() ? '<p class="empty">Original encounter · read only</p>' + actions : form(s.data.chart)}
         <div id="notes"></div><details id="monitor"><summary>Monitor readings</summary><p id="statement"></p><div id="arrivals"></div></details>`
-            : '<div id="review"></div>'
+            : `<div id="review"></div>${locked() ? actions : ''}`
         }</div>`;
       $('stow').onclick = () => open('');
       if ($('entryForm')) {
@@ -240,12 +300,31 @@ export function slate(s, { write, pause, refresh, resize }) {
     }
     resize();
   }
+  function sync() {
+    if (active === 'chart' && locked() && $('entryForm')) open('chart');
+  }
   panel.onclick = (e) => {
+    const act = e.target.closest('[data-action]')?.dataset.action;
+    if (act === 'files') {
+      files?.();
+      return;
+    }
+    if (act === 'reset') {
+      reset?.();
+      return;
+    }
     const id = e.target.closest('[data-amend]')?.dataset.amend;
     if (!id || locked()) return;
     pause();
     const row = s.data.chart.entries.find((r) => r.entry === id);
     if (row) mode(row.kind, row);
   };
-  return { sending: () => sending, update, open, toggle: (name) => open(active === name ? '' : name), clear };
+  return {
+    sending: () => sending,
+    update,
+    open,
+    toggle: (name) => open(active === name ? '' : name),
+    clear,
+    sync,
+  };
 }
