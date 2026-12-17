@@ -1,0 +1,201 @@
+{
+  "device": "ANGLE (AMD, AMD Radeon Graphics (radeonsi rembrandt ACO), OpenGL ES 3.2)",
+  "geometry": {
+    "vertices": 59470,
+    "meshes": [
+      {
+        "name": "Skin",
+        "vertices": 27874,
+        "invertedOrFlat": 0,
+        "components": 1,
+        "openOrNonmanifold": 0,
+        "duplicateDirected": 0
+      },
+      {
+        "name": "Atlas",
+        "vertices": 28066,
+        "invertedOrFlat": 0
+      },
+      {
+        "name": "Heart",
+        "vertices": 3530,
+        "invertedOrFlat": 0,
+        "components": 1,
+        "openOrNonmanifold": 0,
+        "duplicateDirected": 0
+      }
+    ],
+    "invalidNormals": 0,
+    "missingNormals": 0,
+    "invalidPositions": 0,
+    "bounds": [
+      [
+        -2.353,
+        -5.004,
+        -0.735
+      ],
+      [
+        2.353,
+        4.998,
+        1.159
+      ]
+    ],
+    "ap": [
+      1.217,
+      1.346,
+      0.708
+    ],
+    "anchors": 12,
+    "pass": true
+  },
+  "optical": {
+    "whiteout": {
+      "head0": {
+        "white": 0,
+        "teal": 0,
+        "chroma": 124077,
+        "mean": 54.094,
+        "peak": 225.359,
+        "levels": 197
+      },
+      "head1": {
+        "white": 0,
+        "teal": 0,
+        "chroma": 61462,
+        "mean": 48.393,
+        "peak": 225.359,
+        "levels": 196
+      },
+      "thorax0": {
+        "white": 0,
+        "teal": 13,
+        "chroma": 228114,
+        "mean": 78.283,
+        "peak": 235.716,
+        "levels": 206
+      },
+      "thorax1": {
+        "white": 0,
+        "teal": 0,
+        "chroma": 221233,
+        "mean": 77.258,
+        "peak": 234.866,
+        "levels": 205
+      },
+      "abdomen0": {
+        "white": 0,
+        "teal": 0,
+        "chroma": 214721,
+        "mean": 63.072,
+        "peak": 225.359,
+        "levels": 193
+      },
+      "abdomen1": {
+        "white": 0,
+        "teal": 15,
+        "chroma": 238323,
+        "mean": 66.784,
+        "peak": 225.461,
+        "levels": 193
+      },
+      "legs0": {
+        "white": 0,
+        "teal": 0,
+        "chroma": 509130,
+        "mean": 46.655,
+        "peak": 225.147,
+        "levels": 197
+      },
+      "legs1": {
+        "white": 0,
+        "teal": 0,
+        "chroma": 466467,
+        "mean": 46.797,
+        "peak": 225.359,
+        "levels": 201
+      }
+    },
+    "crossings": {
+      "arch": {
+        "white": 0,
+        "teal": 0,
+        "chroma": 21545,
+        "mean": 125.079,
+        "peak": 234.866,
+        "levels": 193
+      },
+      "cavae": {
+        "white": 0,
+        "teal": 0,
+        "chroma": 16810,
+        "mean": 118.377,
+        "peak": 223.528,
+        "levels": 175
+      },
+      "iliocaval": {
+        "white": 0,
+        "teal": 0,
+        "chroma": 20576,
+        "mean": 111.141,
+        "peak": 223.043,
+        "levels": 183
+      },
+      "femoral": {
+        "white": 0,
+        "teal": 0,
+        "chroma": 13991,
+        "mean": 81.985,
+        "peak": 204.507,
+        "levels": 168
+      }
+    },
+    "response": {
+      "ra": 1588,
+      "la": 372,
+      "rv": 3021,
+      "lv": 1968,
+      "sym": 5446,
+      "veins": 30665,
+      "interstitial": 37102,
+      "beat": 37079,
+      "fault": 1623,
+      "faultRed": 324,
+      "difference": 63940,
+      "replay": 0
+    },
+    "pass": true
+  },
+  "veiled": {
+    "white": 0,
+    "teal": 0,
+    "chroma": 16271,
+    "mean": 56.372,
+    "peak": 166.918,
+    "levels": 125,
+    "body": {
+      "white": 0,
+      "teal": 0,
+      "chroma": 30016,
+      "mean": 31.658,
+      "peak": 210.569,
+      "levels": 171
+    },
+    "hiddenReads": [],
+    "changedBytes": 0,
+    "reserveBytes": 34801,
+    "pass": true
+  },
+  "speed": {
+    "buildMs": 49.3,
+    "createMs": 49.8,
+    "drawMs": 0.2,
+    "withReadbackMs": 1.4,
+    "calls": 3,
+    "triangles": 115152,
+    "error": 0,
+    "stable": true,
+    "pass": true
+  },
+  "sha256": "8860233dd46be241cf789bec0be294c801999d9c38bd54425fe7e54392f65e9b",
+  "issues": []
+}

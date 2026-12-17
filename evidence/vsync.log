@@ -1,14 +1,14 @@
 job: slot 1 of 2, fuse 10G a job and 16G for all jobs
-{"mode":"bed","projection":3,"delivery":{"count":115,"mean":16.665,"p50":16.7,"p95":16.7,"p99":16.7,"max":16.8},"cpu":{"count":115,"mean":1.08,"p50":1,"p95":1.7,"p99":1.9,"max":1.9},"fps":60.01}
-{"mode":"chart","projection":3,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.057,"p50":1,"p95":1.7,"p99":1.9,"max":2},"fps":60}
-{"mode":"debrief","projection":3,"delivery":{"count":114,"mean":16.665,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.111,"p50":1.1,"p95":1.8,"p99":2.2,"max":2.9},"fps":60.01}
-{"mode":"twin","projection":3,"delivery":{"count":114,"mean":16.665,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.572,"p50":1.3,"p95":2.8,"p99":3.1,"max":3.1},"fps":60.01}
-{"mode":"comparison","projection":3,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.7,"p99":16.7,"max":16.8},"cpu":{"count":114,"mean":1.922,"p50":1.6,"p95":4,"p99":4.7,"max":5.4},"fps":60}
-{"mode":"bench","projection":3,"delivery":{"count":114,"mean":16.667,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.314,"p50":1.4,"p95":2.1,"p99":2.1,"max":3},"fps":60}
-{"mode":"bench","projection":1,"delivery":{"count":114,"mean":16.667,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.375,"p50":1.2,"p95":2,"p99":2.1,"max":6.4},"fps":60}
-{"mode":"bench","projection":2,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.8,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.696,"p50":1.7,"p95":2.5,"p99":2.6,"max":2.9},"fps":60}
-{"mode":"paired","projection":3,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.982,"p50":2,"p95":3.1,"p99":4,"max":4.1},"fps":60}
-{"mode":"paired","projection":1,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":2.141,"p50":2.1,"p95":3.3,"p99":3.7,"max":4.3},"fps":60}
-{"mode":"paired","projection":2,"delivery":{"count":114,"mean":16.667,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.788,"p50":1.8,"p95":2.8,"p99":3.1,"max":3.3},"fps":60}
+{"mode":"bed","projection":3,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.575,"p50":1.3,"p95":3.5,"p99":4.6,"max":5.6},"fps":60}
+{"mode":"chart","projection":3,"delivery":{"count":115,"mean":16.665,"p50":16.7,"p95":16.8,"p99":16.8,"max":16.8},"cpu":{"count":115,"mean":1.108,"p50":1.1,"p95":1.8,"p99":2.4,"max":2.7},"fps":60.01}
+{"mode":"debrief","projection":3,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.8,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.463,"p50":1.3,"p95":3.3,"p99":3.8,"max":3.9},"fps":60}
+{"mode":"twin","projection":3,"delivery":{"count":114,"mean":16.667,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.609,"p50":1.5,"p95":2.9,"p99":3.7,"max":5},"fps":60}
+{"mode":"comparison","projection":3,"delivery":{"count":114,"mean":16.667,"p50":16.7,"p95":16.8,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":2.155,"p50":1.8,"p95":5.3,"p99":6.6,"max":7.9},"fps":60}
+{"mode":"bench","projection":3,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.339,"p50":1.2,"p95":2.7,"p99":3.5,"max":4.7},"fps":60}
+{"mode":"bench","projection":1,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.356,"p50":1.2,"p95":2.4,"p99":3.3,"max":4.5},"fps":60}
+{"mode":"bench","projection":2,"delivery":{"count":114,"mean":16.667,"p50":16.7,"p95":16.8,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.871,"p50":1.7,"p95":3.5,"p99":3.9,"max":5.4},"fps":60}
+{"mode":"paired","projection":3,"delivery":{"count":114,"mean":16.667,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.76,"p50":1.7,"p95":3.8,"p99":5,"max":5.3},"fps":60}
+{"mode":"paired","projection":1,"delivery":{"count":114,"mean":16.665,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":2.601,"p50":2.3,"p95":5.3,"p99":5.6,"max":7.8},"fps":60.01}
+{"mode":"paired","projection":2,"delivery":{"count":114,"mean":16.666,"p50":16.7,"p95":16.7,"p99":16.8,"max":16.8},"cpu":{"count":114,"mean":1.835,"p50":1.7,"p95":3.9,"p99":4.6,"max":5.5},"fps":60}
 []
-job: exit 0 after 32 s; oom_kill 0
+job: exit 0 after 31 s; oom_kill 0
