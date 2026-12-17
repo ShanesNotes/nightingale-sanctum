@@ -99,7 +99,7 @@ function revisionLabel() {
   if (s.fault) return 'GP 04 <em>/</em> B1 · Head-down → stand';
   if (s.mode === 'twin')
     return (
-      'GP 19 <em>/</em> ' + (s.unveil ? 'Debrief' : 'Twin mask') + ' · ' + (s.applied ? s.action : 'Baseline')
+      'GP 19 <em>/</em> ' + (s.unveil ? 'Debrief' : 'Differential') + ' · ' + (s.applied ? s.action : 'Baseline')
     );
   return (
     'GP 19 <em>/</em> Novel 03 <em>/</em> ' +
@@ -161,7 +161,7 @@ function rig() {
   <span id="coneInfo"></span><canvas id="cone" title="Inspect particle paths · Δ leg interstitial water (mL)"></canvas>
   <button class="controlRow measure" id="horizon" title="Standing challenge Cₜ · 0–30 s median blood pressure drop (mmHg) · approximate"><span><span id="coneMetric"></span><span class="faint" id="coneUnits"></span></span><strong class="model-val" id="estimate"></strong><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
  </div>
- ${twin ? `<button class="phys" id="unveil" aria-pressed="${s.unveil}"><i class="rocker"></i>${s.unveil ? 'Mask State' : 'Unveil State'}</button>` : `<div class="lensRow"><button class="key" id="lens" title="2 × 2 model memory · compare retrieval and belief-flow memory ablation">Model memory</button><button id="fault" class="key" title="${faultTitle}">${faultLabel}</button></div>`}
+ ${twin ? `<button class="phys" id="unveil" aria-pressed="${s.unveil}"><i class="rocker"></i>${s.unveil ? 'Veil State' : 'Unveil State'}</button>` : `<div class="lensRow"><button class="key" id="lens" title="2 × 2 model memory · compare retrieval and belief-flow memory ablation">Model memory</button><button id="fault" class="key" title="${faultTitle}">${faultLabel}</button></div>`}
  <div class="divider"></div>
  ${testButtons()}
  ${twin ? `<div class="lensRow"><span class="cap">Near match · synthetic</span><button class="key" id="fault" title="${faultTitle}">${faultLabel}</button></div>` : ''}`;
@@ -437,7 +437,7 @@ function updateFlight() {
       text = '4/4 · ' + 'Drain fault';
     } else {
       target = document.querySelector('[data-bench="twin"]');
-      text = '1/4 · Twin Mask';
+      text = '1/4 · Paired';
     }
   } else if (!s.applied) {
     target = $('apply');
@@ -643,7 +643,7 @@ function ranking() {
  ${[0, ...(s.mode === 'twin' && s.applied ? [1] : [])]
    .map(
      (i) =>
-       `<h3>${i ? 'Mask B' : s.mode === 'twin' ? 'Mask A' : 'Novel 03'}</h3>${table(
+       `<h3>${i ? 'Bed B' : s.mode === 'twin' ? 'Bed A' : 'Novel 03'}</h3>${table(
          ['Check', 'Action kind', 'EIG', 'Utility'],
          current(i).rank.map((r) => [
            `<button data-stage="${actionName(r.action)}">${pretty(actionName(r.action))}</button>`,
@@ -671,7 +671,7 @@ function beliefPanel(channel = 1) {
   paper(
     'Belief · ng.belief/1',
     `<h3>${pretty(s.plan)} · 64 particle paths · approximate</h3>
- <p>Change in water since the 305 s branch, in mL. Every filament is one pool-only RK4 rollout. Dashed lines bound the central sample range. ${s.mode === 'twin' ? 'Silver is mask A. Pale blue is mask B.' : ''}</p>
+ <p>Change in water since the 305 s branch, in mL. Every filament is one pool-only RK4 rollout. Dashed lines bound the central sample range. ${s.mode === 'twin' ? 'Silver is Bed A. Pale blue is Bed B.' : ''}</p>
  <div>${['Leg vein', 'Leg interstitium', 'Central vein'].map((n, i) => `<button data-channel="${i}" class="${channel === i ? 'chosen' : ''}">${n}</button>`).join('')}</div>
  <canvas id="paths"></canvas><div class="controlRow"><code id="pathRange"></code><code>Time from maneuver · seconds</code></div>
  <h3>Standing challenge · Cₜ</h3>
@@ -698,8 +698,8 @@ function beliefPanel(channel = 1) {
 function comparison() {
   if (!s.unveil) {
     paper(
-      'Twin mask',
-      `<p>These histories match when the clock reads 300 s at 1 bpm and 2 mmHg display resolution. Their exact observations differ. This is a synthetic near-match study, not a validated metamer pair.</p><p>Apply one check to both histories and inspect the response. Unveil State to see the withheld start histories and pool amounts.</p><button id="openState">Unveil State</button>`,
+      'Differential',
+      `<p>These histories match when the clock reads 300 s at 1 bpm and 2 mmHg display resolution. Their exact observations differ. This is a synthetic near-match study, not a validated metamer pair.</p><p>Apply one check to both beds and inspect the response. Unveil State to see the withheld start histories and pool amounts.</p><button id="openState">Unveil State</button>`,
     );
     $('openState').onclick = () => {
       s.unveil = true;
@@ -710,14 +710,14 @@ function comparison() {
   }
   paper(
     'State debrief · Near match',
-    `<h3>What the mask concealed</h3>
- <p>At the 300 s checkpoint the instrument shows 61 bpm and 100 mmHg on both masks. Underlying observations differ. This pair is exploratory.</p>
+    `<h3>What the veil concealed</h3>
+ <p>At the 300 s checkpoint the instrument shows 61 bpm and 100 mmHg on both beds. Underlying observations differ. This pair is exploratory.</p>
  ${table(['At 300 s', 'A · novel_03', 'B · novel_01'], [['Exact rate · bpm', ...s.belief.twins.map((x) => fixed(s.belief.cases[x].observed.bpm, 4))], ['Exact pressure · mmHg', ...s.belief.twins.map((x) => fixed(s.belief.cases[x].observed.pressure, 4))], ...Object.keys(current().state).map((k) => [k.replaceAll('_', ' '), fixed(current().state[k], 4), fixed(current(1).state[k], 4)])])}
  <h3>Withheld posture history</h3>
  ${[0, 1]
    .map(
      (i) =>
-       '<p><b>Mask ' +
+       '<p><b>Bed ' +
        (i ? 'B' : 'A') +
        '</b> · ' +
        current(i)
@@ -728,7 +728,7 @@ function comparison() {
    .join('')}
  <h3>Stand versus wait · full-run teacher debrief</h3>
  ${table(
-   ['Pressure fall', 'Mask A', 'Mask B'],
+   ['Pressure fall', 'Bed A', 'Bed B'],
    [
      ['True early fall', ...[0, 1].map((i) => fixed(current(i).truth.pressure_fall, 3) + ' mmHg')],
      ['Two-step-cap floor', ...[0, 1].map((i) => fixed(current(i).floor, 3) + ' mmHg')],
@@ -1017,7 +1017,7 @@ export async function startBench(request) {
   document.querySelector('.submark').textContent = '· OIKONOMIA';
   $('bay').insertAdjacentHTML(
     'beforebegin',
-    '<div id="benchTabs" class="bank"><button class="key" data-bench="forge">Build</button><button class="key" data-bench="study">Replay</button><button class="key" data-bench="twin">Twins</button></div>',
+    '<div id="benchTabs" class="bank"><button class="key" data-bench="forge">Build</button><button class="key" data-bench="study">Replay</button><button class="key" data-bench="twin">Paired</button></div>',
   );
   poll();
   const [body, tickets, b] = await Promise.all([get('structure'), get('tickets'), get('belief')]);
