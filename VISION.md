@@ -95,7 +95,7 @@ Run these on every change: **Floor test** (build standard bedside surfaces until
 
 ## 6. Open, and Shane's
 
-- Replacing the working tab name `Twin Mask` with a sharper clinical or optical word (and deciding whether paired-patient comparison stays a top-bar tab or an exercise mode).
+- Whether `Differential` (`Bed A` / `Bed B`) stays a top-bar tab alongside `Bedside` and `Bench` or moves inside an encounter assignment switcher.
 - Whole-body bedside monitor lens (`Lead II ECG` marked `convention`, `100 Hz ABP`, `SpO2 + Pleth`, `EtCO2 / RR`, `Temp`) and whether the 4-sweep monitor stack stays right-of-patient once all five vitals land.
 - Whether lent light can be toggled off for unaided baseline runs (still graded against `Knowable` afterwards).
 - First `Open Loops` + `Order Set / Protocol Hold` encounter story once Stage 2/3 interventions unpark.

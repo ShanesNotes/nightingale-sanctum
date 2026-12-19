@@ -8,14 +8,14 @@ A loopback WebGL2 instrument for studying synthetic recordings. Run `python3 -B 
 
 1. At **05:00**, open **Chart** and write a note. Leave care time blank to use the cursor. Select **Stand → Apply**. The recording changes course at 05:05. Watch the measured pressure leave its forecast at **05:12**. Pause at 05:20 and amend the note.
 2. **Unveil** opens the three tracks. Compare measured state with the estimate made at 05:00, then compare the recorded choice with the information available when it was made. Open Chart and rewind to 05:05 to recover version 1. Return to 05:00 and try **Wait** to leave a pale trace of the original course.
-3. [Twin Mask](http://127.0.0.1:8765/?sight=twin) puts two similar histories under the same question. They match at 1 bpm and 2 mmHg resolution at 05:00. Unveil exposes their differences and withheld histories.
-4. Visiting **Bench** or using **Unveil** freezes that encounter's chart. **Chart → New encounter** starts a separate tab. Spectator and alternate replays receive no action score. Entries live in server memory until restart.
+3. [Differential](http://127.0.0.1:8765/?sight=twin) puts two look-alike beds (`Bed A` and `Bed B`) under the same question. They match at 1 bpm and 2 mmHg resolution at 05:00. Unveil exposes their differences and withheld histories.
+4. Visiting **Bench** or using **Unveil** freezes that encounter's chart. **Chart → New encounter** resets in place. Spectator and alternate replays receive no action score. Entries live in server memory until restart.
 
 **C** toggles Chart, **B** changes enamel and **R** recenters the scene. Right arrow advances one second. Shift reduces the step to 100 ms. After Unveil, left arrow steps back and Home returns to 05:00. MAX requests 32×.
 
 ## Bench
 
-[Build, Replay and Twins](http://127.0.0.1:8765/?sight=bench) share the branching tape and solver limits. Press **1** for the 30-pool Apparatus, **2** for Phase Space and **3** for Anatomy. Select a vessel for its transfers or a brass plug for the release ticket. Replay the B1 atrium drain through its final accepted sample. The cadence dial demonstrates up to 100 fast ticks per slow evaluation. It changes neither the solver nor its speed.
+[Build, Replay and Paired](http://127.0.0.1:8765/?sight=bench) share the branching tape and solver limits. Press **1** for the 30-pool Apparatus, **2** for Phase Space and **3** for Anatomy. Select a vessel for its transfers or a brass plug for the release ticket. Replay the B1 atrium drain through its final accepted sample. The cadence dial demonstrates up to 100 fast ticks per slow evaluation. It changes neither the solver nor its speed.
 
 **Files** opens the encounter as a text tree. Select the copy control for a local read-only command. The Gym also accepts predictions for 12 held-out cases. The live log reads the local checkout, tracker, worktrees, recent pull requests, CPU, memory and the existing Ryzen GPU connection.
 

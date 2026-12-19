@@ -424,11 +424,11 @@ function paint() {
   $('strip').classList.toggle('departed', s.departure);
   $('attention').hidden = !s.departure;
   $('estimateLabel').hidden = !s.data.belief || s.t > s.data.belief.forecast.times.at(-1);
-  const meanText = s.mode === 'twin' ? 'Mask A · MAP' : 'MAP';
+  const meanText = s.mode === 'twin' ? 'Bed A · MAP' : 'MAP';
   if ($('meanName').textContent !== meanText) $('meanName').textContent = meanText;
   horizon($('horizonTrace'), s);
   if (s.mode === 'twin') {
-    if (refTitle.textContent !== 'Mask B · MAP') refTitle.textContent = 'Mask B · MAP';
+    if (refTitle.textContent !== 'Bed B · MAP') refTitle.textContent = 'Bed B · MAP';
     const hasOtherForecast = !!(s.other?.belief && s.t <= s.other.belief.forecast.times.at(-1));
     refBox.classList.toggle('departed', !!s.otherDeparture);
     const noteText = s.otherDeparture ? 'Outside forecast' : hasOtherForecast ? 'Approx. forecast' : '';
@@ -511,8 +511,8 @@ async function start() {
   refBox = document.querySelector('.reference');
   [refTitle, refNote] = refBox.querySelectorAll('.plot-caption span');
   if (s.mode === 'twin') {
-    refTitle.textContent = 'Mask B · MAP';
-    $('arterial').setAttribute('aria-label', 'Mask B arrived mean pressure and approximate forecast in mmHg');
+    refTitle.textContent = 'Bed B · MAP';
+    $('arterial').setAttribute('aria-label', 'Bed B arrived mean pressure and approximate forecast in mmHg');
   }
   if (s.spectator) {
     await request('session/unveil', 'POST');

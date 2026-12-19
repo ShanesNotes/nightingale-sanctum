@@ -8,8 +8,8 @@
     {
       "mode": "bed",
       "finish": "Vigil",
-      "words": 40,
-      "domWords": 32,
+      "words": 39,
+      "domWords": 31,
       "scales": [
         "80",
         "100",
@@ -21,13 +21,13 @@
         "140"
       ],
       "controls": 12,
-      "text": "NIGHTINGALE · THEORIA BEDSIDE TWIN MASK BENCH NONCLINICAL VIGIL HR 61 bpm MAP 100 mmHg MAP Approx. forecast ARTERIAL · 100HZ Separate recording PAUSED 05:00.000 1× 4× MAX STAND Gain 0.521 APPLY CHART UNVEIL"
+      "text": "NIGHTINGALE · THEORIA BEDSIDE DIFFERENTIAL BENCH NONCLINICAL VIGIL HR 61 bpm MAP 100 mmHg MAP Approx. forecast ARTERIAL · 100HZ Separate recording PAUSED 05:00.000 1× 4× MAX STAND Gain 0.521 APPLY CHART UNVEIL"
     },
     {
       "mode": "bed",
       "finish": "Bone",
-      "words": 40,
-      "domWords": 32,
+      "words": 39,
+      "domWords": 31,
       "scales": [
         "80",
         "100",
@@ -39,7 +39,7 @@
         "140"
       ],
       "controls": 12,
-      "text": "NIGHTINGALE · THEORIA BEDSIDE TWIN MASK BENCH NONCLINICAL BONE HR 61 bpm MAP 100 mmHg MAP Approx. forecast ARTERIAL · 100HZ Separate recording PAUSED 05:00.000 1× 4× MAX STAND Gain 0.521 APPLY CHART UNVEIL"
+      "text": "NIGHTINGALE · THEORIA BEDSIDE DIFFERENTIAL BENCH NONCLINICAL BONE HR 61 bpm MAP 100 mmHg MAP Approx. forecast ARTERIAL · 100HZ Separate recording PAUSED 05:00.000 1× 4× MAX STAND Gain 0.521 APPLY CHART UNVEIL"
     }
   ]
 }

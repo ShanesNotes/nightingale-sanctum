@@ -239,7 +239,7 @@ export function tapeLayout(s) {
   const rows = s.fault
     ? ['B1']
     : s.mode === 'twin'
-      ? ['Mask A', 'Mask B', 'Wait']
+      ? ['Bed A', 'Bed B', 'Wait']
       : ['Wait', 'Stand', s.action === 'sit' ? 'Sit' : s.plan === 'sit' ? 'Sit' : 'Tilt'];
   const topPad = rows.length === 1 ? h * 0.39 : Math.max(8, Math.min(11, h * 0.14));
   const botReserve = 16;
