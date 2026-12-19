@@ -5,7 +5,7 @@
     "--use-angle=gl",
     "--ignore-gpu-blocklist"
   ],
-  "browser": "159.0.8154.58",
+  "browser": "159.0.8154.112",
   "viewport": {
     "width": 1440,
     "height": 900
@@ -26,7 +26,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "15a2693eb845ac32f52cd762b3df731a09d91118ffa433a5634c7be0fbe49d05"
+      "sha256": "b77bdf81868c5f2391f37f30fab9da3ae3694e4bf88868cbb9b9a99e1dfcc853"
     },
     {
       "path": "screenshots/bedside-bone.png",
@@ -41,7 +41,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "b0142c14e156e51b5277ef1334bd93b6901905de939d3dc8015ea5e2918fe266"
+      "sha256": "49e841214432a259f4721814273a8fd58b6185387ee9e5261e85dc0b6313b3ed"
     },
     {
       "path": "screenshots/laptop.png",
@@ -56,7 +56,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "73d99740823c666662461e7247c3bb3d2442769a62787727e10bdfc669f8cfac"
+      "sha256": "d70484dcf42b892296849e828e49f2a982c3a31a3386d927b8a9ea36b63e3222"
     },
     {
       "path": "screenshots/mobile.png",
@@ -71,7 +71,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "d4a96faf2f5b520d764dc97c94c488d03f375cc3299caf7251a856c2acd8dacc"
+      "sha256": "02db84aafa363328b5775135d3db44b69bb6beb72f4cb66b008049b09c0d3461"
     },
     {
       "path": "screenshots/chart-vigil.png",
@@ -86,7 +86,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "0d96d8fecb78801efadce4420ca8272d57ba6dc5dd52b22f85a7fefd19d5a3fd"
+      "sha256": "c74ef9df02851c3eaddd171e5303a33d95f3aa8ede81fa3a896e154a028bd49d"
     },
     {
       "path": "screenshots/chart-bone.png",
@@ -101,7 +101,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "cc3a8657abd9172d1aad05a05d5304cb31c22b9b38b376a48a6fa441da7f1f14"
+      "sha256": "8cdf9a651ee878449febefdb100f50e5920c5d229eb0aff06a8147bcfaa84918"
     },
     {
       "path": "screenshots/departure-vigil.png",
@@ -116,7 +116,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "3c94d287349366d307f68beee03510bb06b60c63ae65cd04814b0801877e1db3"
+      "sha256": "80e1a6d5b992cbc8ff78f73933f64d90c9962fec2f0b770b0b3d241bf77e0f5f"
     },
     {
       "path": "screenshots/departure-bone.png",
@@ -131,7 +131,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "9a453997d1f75bc2f8db3698bc39976665f33b3bb33399a5cfb7c67bd8c94b08"
+      "sha256": "e4d4eb3cbe3d0a69b4d96bc6d7358725ae29b259a7c1111aff11d9325545ef47"
     },
     {
       "path": "screenshots/amended.png",
@@ -146,7 +146,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "86c403f15052cd4a7ef3ec5228e68ae767bc833f9802c65011868b29efb426db"
+      "sha256": "830025c9a2f6394c2324bbfccff3f7753a147dfa27b71f0dc38f3e0f62868802"
     },
     {
       "path": "screenshots/debrief-vigil.png",
@@ -161,7 +161,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "d4ac4ae99f2ce6796a4071028ef53cb12a80bdae09522404ecf3d5c9d2380db7"
+      "sha256": "68a91688347383b63937a593dd7a61a7bb9cba439562f42113a1fe94b9b55af7"
     },
     {
       "path": "screenshots/debrief-bone.png",
@@ -176,7 +176,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "0a6962cb0193f2b7e6a6684d7419aebc7efc36c3c649fa7e766a13073d341f0b"
+      "sha256": "8ef30800f9b0c46a90b6359c00fb2b6e278f95d7079c501ed96627bab8cd6cae"
     },
     {
       "path": "screenshots/rewound.png",
@@ -191,7 +191,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "d9f408dd1464ba76d3fd02e1902c7af8a2ebbb33562092febefa045f08aa7fa9"
+      "sha256": "0bf9b65b6b4f6259de226930cae0e3e042bc4a245f4681d601e264fb25cf1364"
     },
     {
       "path": "screenshots/ghost.png",
@@ -206,7 +206,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "069deae1e99951896038c57ec0adcb76232ca723708700d66d6e7d3d9b26f4c8"
+      "sha256": "24d71bb21b46f798990753951c740b7d099b391a8a0087b709bc34a94608aa1f"
     },
     {
       "path": "screenshots/agent-note.png",
@@ -221,7 +221,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "853bd76effc073ed1d3654d6fa8e3affe9af9c59bfe915882099492a8b45a0a6"
+      "sha256": "9864aedd2649d1ad9ac72cfc603ec51a0f25736c1539519721917cc28e2c96b1"
     },
     {
       "path": "screenshots/twin-vigil.png",
@@ -236,7 +236,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "ddeb8c8c62cead8d301e462e0208ffd75efb058391911a7f2b6ee609060819f2"
+      "sha256": "ae0adaeb7d07c84602caa9f56a012f6a392ffb30ccaedcbef7e178a51a7a1791"
     },
     {
       "path": "screenshots/twin-bone.png",
@@ -251,7 +251,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "d9adba022d3121f9931e62a00d233b10c967541ae8c0e6d0c3c99764a7d1db6e"
+      "sha256": "c9080756a5f1ff24d488ea362b683f909e112ff915897a545f43a47ebbf53cee"
     },
     {
       "path": "screenshots/comparison-vigil.png",
@@ -266,7 +266,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "f6bb53b29e3c80659606b2b7d34e40fbfe3ceb19a0cbc78ff683814d14f41b7a"
+      "sha256": "26bd3bbef7b2b7b500d166334ae829084944cbdc53a5a929aa26aa645b3eee19"
     },
     {
       "path": "screenshots/comparison-bone.png",
@@ -281,7 +281,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "3c440159ffdd57d28dfe4ad399bd89d9bfb29a03ae7f5ec76d6f0e6539cce1f5"
+      "sha256": "8a29f332fdc1455e5a82e2ce442f6435dcdda02af632e56bf79bd4a57d6da8d6"
     },
     {
       "path": "screenshots/files.png",
@@ -296,7 +296,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "cd0e2c2d42796ab3e7116a573dfaf0e406f9312cfb7b18dcd4d6243c42a2d5af"
+      "sha256": "0f1250156d6b83d33243b62484df2914908bede262652657661b7aca1e301b70"
     },
     {
       "path": "screenshots/bench-forge-1-vigil.png",
@@ -311,7 +311,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "84ba45e6fe9857050382b15d7a9e0224fcf4108af0f5429b8f68c0b3fe29453f"
+      "sha256": "1e91e26c6d6184b44f738b7aea63c4202b1e3a9a7f7cad47ce045850cc943ec9"
     },
     {
       "path": "screenshots/bench-forge-1-bone.png",
@@ -326,7 +326,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "0193beff41b651a4d0d7bd029bbec2f174007dbfcfc404ec0f63967197fa65e8"
+      "sha256": "6092aeb7e83e756e7632cb29c09b1568dfe155b8825bd0bd758af8fca962702f"
     },
     {
       "path": "screenshots/bench-forge-2-vigil.png",
@@ -341,7 +341,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "bf2d6ce24d9c7a6b0b5069197d5c239b153bc753e81f6f1f901c07cf296fa207"
+      "sha256": "d7202092c94170675831983a0fad1e13f18e6fc14aaf318371046291c69017e5"
     },
     {
       "path": "screenshots/bench-forge-2-bone.png",
@@ -356,7 +356,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "1704df3ff783bf8125190ee73719e1ae4285e878195e203caa6a1f9debafaedb"
+      "sha256": "b87cebc652a3e75c65711811247dac153a8a53c6310734bd9c4b7c4d4bc1de44"
     },
     {
       "path": "screenshots/bench-forge-3-vigil.png",
@@ -371,7 +371,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "b507fa45c9dfc0e8543e302e5ee73f0c99b24f905a2b7b125275e09a6591d350"
+      "sha256": "c68a265c418fe5e2c63e53db95429f0a33100c4a2c0b312cce23a3e4de3967ab"
     },
     {
       "path": "screenshots/bench-forge-3-bone.png",
@@ -386,7 +386,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "858002b3cb4219bc0520583e14c79b98ee6273e05a686d930cd4f6c90291d856"
+      "sha256": "79d584dadfa3c8020c682be40b4829fd5186c8aa14472624de78cc86eeb9f7d7"
     },
     {
       "path": "screenshots/bench-study-1-vigil.png",
@@ -401,7 +401,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "c379586636c1dd8af6f6e4a4e8bee5b20f9ffee79fa028f8963377faa694b2be"
+      "sha256": "869057e80d36e0708d0fee3322838d87dd10ea069b5598d06f93fd482f9164c1"
     },
     {
       "path": "screenshots/bench-study-1-bone.png",
@@ -416,7 +416,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "dd1b0ad484bb873dd99d31c1a3669f51fc8d4bee5788f81b8c3027886a8f2741"
+      "sha256": "76e9bb92b69c656e9609eea91b1051099b302e216e64956688ce3da1ebcd760c"
     },
     {
       "path": "screenshots/bench-study-2-vigil.png",
@@ -431,7 +431,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "94fcd276d737c4759f73c56cec5a66e5693cc9009aa2c03542ec871237149b55"
+      "sha256": "006a2cecafdebcfb6545037612a35fc7c427333b7300b3462b18c13fe5704028"
     },
     {
       "path": "screenshots/bench-study-2-bone.png",
@@ -446,7 +446,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "9002c80473ef63bac7dec20688b6a3b507b5985dafb6c48e0639c55a9784cac6"
+      "sha256": "4b9c1ecff72880c5417bb7278a8269c10161fd91b9270b3c7d499185a640d445"
     },
     {
       "path": "screenshots/bench-study-3-vigil.png",
@@ -461,7 +461,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "6289f328e1ee65cedd7f5f6262add7915f3a5cab1cfcc6f9aa39c6f17c12987f"
+      "sha256": "5b889480324fd3268120adaecb2eb519881c761810bd5d7eb407a4265254210e"
     },
     {
       "path": "screenshots/bench-study-3-bone.png",
@@ -476,7 +476,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "15685e00e2980f9770dc833272665faeb36049a504f0d4283a3beae445a20340"
+      "sha256": "02be41122213323b833e8ff1dd8975589e95d35bc1abc6edb7f3f73afc42ba0b"
     },
     {
       "path": "screenshots/bench-twin-1-vigil.png",
@@ -485,13 +485,13 @@
       "bone": false,
       "unveiled": true,
       "bedside": false,
-      "t": 311.6333,
+      "t": 311.7499,
       "gl": 0,
       "calls": 14,
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "81b29f34dc4938d688f7397ce631053631e0df7b4c871028233b239aea85eec0"
+      "sha256": "13b88fd4e4b3e06e2a6d88285bb1d5f0071ac931efa5be403f2de0777f0059da"
     },
     {
       "path": "screenshots/bench-twin-1-bone.png",
@@ -500,13 +500,13 @@
       "bone": true,
       "unveiled": true,
       "bedside": false,
-      "t": 311.6333,
+      "t": 311.7499,
       "gl": 0,
       "calls": 14,
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "aa76ea1c56183a0a17fefe90cae352ecb32fc0504fe81f520b082da09967c7fe"
+      "sha256": "1f84af170cabfa2d3bafed9cb4dad0930af936b869f6b76327904842207a87c0"
     },
     {
       "path": "screenshots/bench-twin-2-vigil.png",
@@ -515,13 +515,13 @@
       "bone": false,
       "unveiled": true,
       "bedside": false,
-      "t": 311.6333,
+      "t": 311.7499,
       "gl": 0,
       "calls": 8,
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "21410f3d4d1a7f105c0bc0cd5d9ad1cc04a859fdffa369f004ad539f404f96ce"
+      "sha256": "211e673ec0ce6e081ebe60af77e9fb2f7f31f136f190a808d297099d414a4bba"
     },
     {
       "path": "screenshots/bench-twin-2-bone.png",
@@ -530,13 +530,13 @@
       "bone": true,
       "unveiled": true,
       "bedside": false,
-      "t": 311.6333,
+      "t": 311.7499,
       "gl": 0,
       "calls": 8,
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "02d62001e2bbe92280ae9ce0156f1f83314e2ff539ed81d02c5f631593998a54"
+      "sha256": "5ebbaf89c7b1f87e92efe7bd81a2b381159b4fa17619b455808cacc0f0fdba8a"
     },
     {
       "path": "screenshots/bench-twin-3-vigil.png",
@@ -545,13 +545,13 @@
       "bone": false,
       "unveiled": true,
       "bedside": false,
-      "t": 311.6333,
+      "t": 311.7499,
       "gl": 0,
       "calls": 6,
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "df64de3041cd6c0a3fa78985f5a3fcb45a1de177a41471b9deb39da9074b9628"
+      "sha256": "bf67003e3970c20c8ff67db7a7f63be9fc4f9d04b233675fe9f1d999ce83f8f5"
     },
     {
       "path": "screenshots/bench-twin-3-bone.png",
@@ -560,13 +560,13 @@
       "bone": true,
       "unveiled": true,
       "bedside": false,
-      "t": 311.6333,
+      "t": 311.7499,
       "gl": 0,
       "calls": 6,
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "6c40c60a62cf5fdad8c69c9aae26063312d583931bc16c8e643561028b6c0663"
+      "sha256": "c9388d21568ea65741a7d2235fd75edf23f2b6bce7424169c7cda3096db720b8"
     },
     {
       "path": "screenshots/debrief.png",
@@ -575,13 +575,13 @@
       "bone": false,
       "unveiled": true,
       "bedside": false,
-      "t": 311.6333,
+      "t": 311.7499,
       "gl": 0,
       "calls": 6,
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "221a2b0a9a431658bdc64e0ac3cbb5aea8c1c4cb4d74384d337b8081c5dee131"
+      "sha256": "15f0021e60ee46767dd79e3b5b8f735da2a191a1f88d5e5c7f2def649ba403a3"
     },
     {
       "path": "screenshots/agent-gym.png",
@@ -590,13 +590,13 @@
       "bone": false,
       "unveiled": true,
       "bedside": false,
-      "t": 311.6333,
+      "t": 311.7499,
       "gl": 0,
       "calls": 6,
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "b0c5cfd818fa0c432c9eb89afa48bd86135260fee3984cc503305c48a78c7188"
+      "sha256": "7ef883affe3c44bfa773da31ef563a19712c981da2fdc18b62547743bb8e1d8c"
     },
     {
       "path": "screenshots/salt.png",
@@ -611,7 +611,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "dfca88b18f9e53ddda8c03249d34da28dd326fce5555ad59b5d2652cfe790220"
+      "sha256": "4e8a607ff9d0a5cc43cac38c8988b71496d37b1c55a7c3cffeb047d1d25b6c67"
     },
     {
       "path": "screenshots/memory.png",
@@ -626,7 +626,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "b96a536acc5b0656235486ffa3d41e480617220eef0dd096da35eef323eea89a"
+      "sha256": "5ef6e8e6f099cf06093fb0a8ad794cd9c94c9a4e3d01a3c8bd58895acf2a851f"
     },
     {
       "path": "screenshots/paths.png",
@@ -641,7 +641,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "7c0c2fdf52015fb0f85a40d9a3c1070877c2fd6d6e71ec2aba55b8af9d62736f"
+      "sha256": "e8e4e1a1d4f543aa0172a6950719de13256459ff5ce38cb69fd8693410e7acb7"
     },
     {
       "path": "screenshots/water-phase.png",
@@ -656,7 +656,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "80556ce1c4e9db3708b8d970ef5d8e87ae5c661eeac0b8438f3f8cb76a31e64b"
+      "sha256": "69d855e5de85cb16cb23ced16e077907365b3bcb831f04a64b422c7278b4d999"
     },
     {
       "path": "screenshots/fault.png",
@@ -671,7 +671,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "8efe6e095a4d538fe39c26df07d9135de1a2d29f7200df11743a648c8028fbdf"
+      "sha256": "c66b550684aa7f6dc43759437d74e6e4f8efd296f949b17f70214fdf10277f07"
     },
     {
       "path": "screenshots/systems.png",
@@ -686,7 +686,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "c49adb78a6939aca6805b18e32541f1d7e15af499bf0cf471fe8a35ac0ddcb17"
+      "sha256": "0802ee844a440a17318572fb9a5d6f80ffde46013285bf1e66af46bc4ea3e68b"
     },
     {
       "path": "screenshots/network.png",
@@ -701,7 +701,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "341881885cc6fffea7a49e0771e45a551660c8135258c2c5efa1adce846133b9"
+      "sha256": "2900ef0639fd282f56a56523a3f9f44db8f0a055f8a7feff1f5992152982af83"
     },
     {
       "path": "screenshots/inspector-holds.png",
@@ -716,7 +716,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "900a7256dd80a4ebe3bdc0dfdac27ea660d905304c864d9910bd8d6aa21571df"
+      "sha256": "debff7402051483788bfcfb0f559fe903eacc7f960431962f75c87dd1465d68a"
     },
     {
       "path": "screenshots/inspector-tickets.png",
@@ -731,7 +731,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "63f7365e3f91809de6c7f444376dec0e9f2dcce333915e4e4dc40bec1f8b1a15"
+      "sha256": "c2f55a8cf0899a32977f1dbe643540957c005ec7a519bdf2765bbdcafeff97d0"
     },
     {
       "path": "screenshots/inspector-systems.png",
@@ -746,7 +746,7 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "9be8d8d902eb1d31833571cc49b898c4fdffedca4695dc01b0d4a9836294bb12"
+      "sha256": "2853f4deca3ea76eb395ab28ce58ddc13c320b60bfb3f2ca9d91e96cb49222e3"
     },
     {
       "path": "screenshots/inspector-live.png",
@@ -761,14 +761,14 @@
       "tapeFits": true,
       "bayOverflow": 0,
       "pageOverflow": 0,
-      "sha256": "d9d8f26f567fd8fd3cf3671769c0845c50df952ba8d3192f763d9f46a33df0e6"
+      "sha256": "8626334831515b0605708ee87062d1830904e1eb3240f9d92e2fba5b5effd155"
     }
   ],
   "checks": [
     "Rest budget including canvas, wire allowlist, action selector, causal files, pressure departure at 312s",
     "Unveil, three tracks, chart rewind 320→305→299, earlier ghost on alternate replay",
     "Identical tree with agent read key and browser chart after Bench navigation",
-    "Twin veil, paired response, Mask B MAP plot, optical reveal and withheld history",
+    "Differential veil, paired response, Bed B MAP plot, optical reveal and withheld history",
     "source census",
     "18 Bench configurations, no GL errors, no control bay overflow",
     "blind input download, single trial, prediction upload and score round trip",
@@ -2035,8 +2035,8 @@
     {
       "mode": "bed",
       "finish": "Vigil",
-      "words": 40,
-      "domWords": 32,
+      "words": 39,
+      "domWords": 31,
       "scales": [
         "80",
         "100",
@@ -2048,13 +2048,13 @@
         "140"
       ],
       "controls": 12,
-      "text": "NIGHTINGALE · THEORIA BEDSIDE TWIN MASK BENCH NONCLINICAL VIGIL HR 61 bpm MAP 100 mmHg MAP Approx. forecast ARTERIAL · 100HZ Separate recording PAUSED 05:00.000 1× 4× MAX STAND Gain 0.521 APPLY CHART UNVEIL"
+      "text": "NIGHTINGALE · THEORIA BEDSIDE DIFFERENTIAL BENCH NONCLINICAL VIGIL HR 61 bpm MAP 100 mmHg MAP Approx. forecast ARTERIAL · 100HZ Separate recording PAUSED 05:00.000 1× 4× MAX STAND Gain 0.521 APPLY CHART UNVEIL"
     },
     {
       "mode": "bed",
       "finish": "Bone",
-      "words": 40,
-      "domWords": 32,
+      "words": 39,
+      "domWords": 31,
       "scales": [
         "80",
         "100",
@@ -2066,7 +2066,7 @@
         "140"
       ],
       "controls": 12,
-      "text": "NIGHTINGALE · THEORIA BEDSIDE TWIN MASK BENCH NONCLINICAL BONE HR 61 bpm MAP 100 mmHg MAP Approx. forecast ARTERIAL · 100HZ Separate recording PAUSED 05:00.000 1× 4× MAX STAND Gain 0.521 APPLY CHART UNVEIL"
+      "text": "NIGHTINGALE · THEORIA BEDSIDE DIFFERENTIAL BENCH NONCLINICAL BONE HR 61 bpm MAP 100 mmHg MAP Approx. forecast ARTERIAL · 100HZ Separate recording PAUSED 05:00.000 1× 4× MAX STAND Gain 0.521 APPLY CHART UNVEIL"
     }
   ],
   "census": [
